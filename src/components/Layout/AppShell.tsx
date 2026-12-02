@@ -8,6 +8,7 @@ import {
   Leaf,
   LogOut,
   Menu,
+  Truck,
   Recycle,
   RotateCcw,
   ShieldCheck,
@@ -16,11 +17,13 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { ThemeToggle } from '../Common/ThemeToggle';
 import { useDatabase } from '../../store/databaseStore';
 import { SCREEN_DEFINITIONS, ScreenKey } from '../../types/database';
 
 const SCREEN_ICONS: Record<ScreenKey, React.FC<{ className?: string }>> = {
   DASHBOARD: BarChart3,
+  MOTORISTA: Truck,
   ORDENS_SERVICO: ClipboardList,
   CLIENTES: Users,
   FUNCIONARIOS: UserCheck,
@@ -55,14 +58,14 @@ export const AppShell: React.FC = () => {
   };
 
   const navContent = (
-    <div className="eco-botanical-pattern eco-topo-gap flex h-full flex-col justify-between px-4 py-6 text-emerald-50">
+    <div className="eco-botanical-pattern eco-topo-gap flex h-full flex-col justify-between px-4 py-6 text-ink">
       <div>
         <div className="mb-8 flex items-center gap-3 px-2">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-md shadow-emerald-950/40">
             <Recycle className="h-6 w-6" />
           </div>
           <div>
-            <div className="flex items-center gap-1.5 text-base font-bold tracking-tight text-white">
+            <div className="flex items-center gap-1.5 text-base font-bold tracking-tight text-ink">
               ReciclAgreste
               <Leaf className="h-3.5 w-3.5 text-emerald-400" />
             </div>
@@ -76,7 +79,7 @@ export const AppShell: React.FC = () => {
         </div>
         <nav className="space-y-1.5">
           {visibleScreens.length === 0 ? (
-            <div className="rounded-xl border border-emerald-800/60 bg-emerald-950/50 p-3 text-xs text-emerald-200/70">
+            <div className="rounded-xl border border-emerald-800/60 bg-emerald-950/50 p-3 text-xs text-ink-3">
               Nenhuma tela liberada para este cargo.
             </div>
           ) : (
@@ -92,7 +95,7 @@ export const AppShell: React.FC = () => {
                     `flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                       isActive
                         ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-sm shadow-emerald-950/40'
-                        : 'text-emerald-100/80 hover:bg-emerald-900/50 hover:text-white'
+                        : 'text-ink-2 hover:bg-emerald-900/50 hover:text-ink'
                     }`
                   }
                 >
@@ -102,7 +105,7 @@ export const AppShell: React.FC = () => {
                   </span>
                   {viewOnly && (
                     <span
-                      className="inline-flex shrink-0 items-center rounded-md bg-white/15 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-100"
+                      className="inline-flex shrink-0 items-center rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] font-semibold text-ink-2"
                       title="Apenas Visualizar"
                     >
                       <Eye className="h-3 w-3" />
@@ -117,9 +120,9 @@ export const AppShell: React.FC = () => {
 
       <div className="space-y-3 border-t border-emerald-900/80 pt-4">
         <div className="rounded-2xl border border-emerald-800/50 bg-emerald-950/60 p-3.5">
-          <div className="truncate text-sm font-semibold text-white">{session.nomeExibicao}</div>
-          <div className="truncate text-xs text-emerald-200/70">{session.email}</div>
-          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+          <div className="truncate text-sm font-semibold text-ink">{session.nomeExibicao}</div>
+          <div className="truncate text-xs text-ink-3">{session.email}</div>
+          <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-ok/15 px-2.5 py-0.5 text-xs font-semibold text-ok">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             {session.nomeCargo}
           </span>
@@ -128,7 +131,7 @@ export const AppShell: React.FC = () => {
         <button
           type="button"
           onClick={resetDemoData}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-800/80 px-3 py-2 text-xs font-medium text-emerald-100/80 transition hover:bg-emerald-900/50 hover:text-white"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-800/80 px-3 py-2 text-xs font-medium text-ink-2 transition hover:bg-emerald-900/50 hover:text-ink"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Restaurar Dados Demo
@@ -137,7 +140,7 @@ export const AppShell: React.FC = () => {
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-950/80 px-3 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-950/70 hover:text-rose-200"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-950/80 px-3 py-2 text-xs font-medium text-bad transition hover:bg-rose-950/70 hover:text-bad"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sair do Sistema
@@ -162,7 +165,7 @@ export const AppShell: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute right-3 top-5 rounded-lg p-1 text-emerald-200 hover:text-white"
+              className="absolute right-3 top-5 rounded-lg p-1 text-ok hover:text-ink"
               aria-label="Fechar menu"
             >
               <X className="h-5 w-5" />
@@ -174,28 +177,29 @@ export const AppShell: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#0c1f14]/85 px-4 py-3 backdrop-blur-md lg:px-8">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-page/85 px-4 py-3 backdrop-blur-md lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="rounded-xl border border-white/15 p-2 text-emerald-200 lg:hidden"
+              className="rounded-xl border border-line-2 p-2 text-ok lg:hidden"
               aria-label="Abrir menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-2 text-sm text-emerald-100/85">
+            <div className="flex items-center gap-2 text-sm text-ink-2">
               <span className="hidden h-2 w-2 rounded-full bg-emerald-500 sm:inline-block" />
               <span>Gestão Ambiental &amp; Logística Reversa</span>
-              <span className="text-emerald-200/50">·</span>
-              <strong className="font-semibold text-white">ReciclAgreste</strong>
+              <span className="text-ink-4">·</span>
+              <strong className="font-semibold text-ink">ReciclAgreste</strong>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             {simulatedCargo && (
-              <div className="flex items-center gap-2 rounded-full border border-amber-300 bg-amber-300/10 px-3 py-1 text-xs font-medium text-amber-200 shadow-2xs">
-                <Eye className="h-3.5 w-3.5 text-amber-300" />
+              <div className="flex items-center gap-2 rounded-full border border-amber-300 bg-warn/10 px-3 py-1 text-xs font-medium text-warn shadow-2xs">
+                <Eye className="h-3.5 w-3.5 text-warn" />
                 <span>Simulando visão: {simulatedCargo.nomeCargo}</span>
                 <button
                   type="button"

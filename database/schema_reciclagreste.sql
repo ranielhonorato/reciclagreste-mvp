@@ -31,12 +31,15 @@ CREATE TABLE CargoPermissao (
     'FUNCIONARIOS',
     'CARGOS',
     'ORDENS_SERVICO',
+    'MOTORISTA',
     'PERMISSOES'
   ) NOT NULL,
   podeVisualizar TINYINT(1) NOT NULL DEFAULT 0,
   podeCriar TINYINT(1) NOT NULL DEFAULT 0,
   podeEditar TINYINT(1) NOT NULL DEFAULT 0,
   podeExcluir TINYINT(1) NOT NULL DEFAULT 0,
+  -- Só vale para ORDENS_SERVICO: oculta valores em R$ das ordens de serviço
+  ocultarValores TINYINT(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (idPermissao),
   UNIQUE KEY uq_cargo_tela (Cargo_idCargo, codigoTela),
   CONSTRAINT fk_CargoPermissao_Cargo
@@ -191,6 +194,9 @@ CREATE TABLE ordem_servico (
   prazo_locacao_dias INT NULL,
   observacoes TEXT NULL,
   motivo_cancelamento TEXT NULL,
+  -- Registro do motorista: início e fim da coleta/entrega
+  inicio_execucao DATETIME NULL,
+  fim_execucao DATETIME NULL,
   PRIMARY KEY (id_os),
   INDEX fk_ordem_servico_Funcionario1_idx (Funcionario_idFuncionario),
   INDEX fk_ordem_servico_Cliente_idx (Cliente_Usuario_idUsuario),

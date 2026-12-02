@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ThemeToggle } from '../components/Common/ThemeToggle';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -97,9 +98,12 @@ export const LoginPage: React.FC = () => {
   return (
     <div className="nature-sky relative flex min-h-screen items-center justify-center overflow-hidden p-4">
       <div className="nature-scene" aria-hidden="true" />
-      <div className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white/20 bg-[#14301b]/90 shadow-2xl shadow-emerald-950/30 backdrop-blur-md lg:grid-cols-12">
+      <div className="on-dark absolute right-4 top-4 z-20 rounded-xl bg-emerald-950/70 backdrop-blur-sm">
+        <ThemeToggle />
+      </div>
+      <div className="relative z-10 grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-line-2 bg-modal/90 shadow-2xl shadow-emerald-950/30 backdrop-blur-md lg:grid-cols-12">
         {/* Left Nature Hero & Motivational Quotes */}
-        <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-emerald-800 to-emerald-950 p-8 text-white lg:col-span-5">
+        <div className="on-dark relative flex flex-col justify-between overflow-hidden bg-gradient-to-b from-emerald-800 to-emerald-950 p-8 text-white lg:col-span-5">
           {/* Decorative SVG Leaf */}
           <svg
             aria-hidden="true"
@@ -129,7 +133,7 @@ export const LoginPage: React.FC = () => {
             {/* Motivational Quote Card */}
             <div className="mt-7 rounded-2xl border border-emerald-400/20 bg-emerald-950/60 p-5 backdrop-blur-xs">
               <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-ok/15 px-2.5 py-0.5 text-xs font-semibold text-ok">
                   <Sparkles className="h-3 w-3" />
                   {activeQuote.tag}
                 </span>
@@ -139,7 +143,7 @@ export const LoginPage: React.FC = () => {
                     onClick={() =>
                       setQuoteIndex((prev) => (prev - 1 + ECO_QUOTES.length) % ECO_QUOTES.length)
                     }
-                    className="rounded-lg p-1 text-emerald-200/70 hover:bg-emerald-800/50 hover:text-white"
+                    className="rounded-lg p-1 text-ink-3 hover:bg-emerald-800/50 hover:text-ink"
                     aria-label="Frase anterior"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -147,7 +151,7 @@ export const LoginPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setQuoteIndex((prev) => (prev + 1) % ECO_QUOTES.length)}
-                    className="rounded-lg p-1 text-emerald-200/70 hover:bg-emerald-800/50 hover:text-white"
+                    className="rounded-lg p-1 text-ink-3 hover:bg-emerald-800/50 hover:text-ink"
                     aria-label="Próxima frase"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -197,6 +201,11 @@ export const LoginPage: React.FC = () => {
                 role: 'Dashboard + Clientes (Só Visualizar)',
                 email: 'financeiro@reciclagreste.com.br',
               },
+              {
+                label: 'Motorista',
+                role: 'Área do Motorista (OS sem valores em R$)',
+                email: 'motorista@reciclagreste.com.br',
+              },
             ].map((demo) => (
               <button
                 key={demo.email}
@@ -205,8 +214,8 @@ export const LoginPage: React.FC = () => {
                 className="flex w-full items-center justify-between rounded-xl border border-emerald-700/40 bg-emerald-900/35 px-3.5 py-2.5 text-left transition hover:border-emerald-400/60 hover:bg-emerald-900/65"
               >
                 <div>
-                  <div className="text-xs font-semibold text-white">{demo.label}</div>
-                  <div className="text-xs text-emerald-200/70">{demo.role}</div>
+                  <div className="text-xs font-semibold text-ink">{demo.label}</div>
+                  <div className="text-xs text-ink-3">{demo.role}</div>
                 </div>
                 <ArrowRight className="h-4 w-4 text-emerald-400" />
               </button>
@@ -217,13 +226,13 @@ export const LoginPage: React.FC = () => {
         {/* Right Form */}
         <div className="p-8 lg:col-span-7 lg:p-10">
           <div className="mb-6 flex items-center justify-between">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-emerald-200 ring-1 ring-emerald-200/70">
-              <Sprout className="h-3.5 w-3.5 text-emerald-300" />
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ok ring-1 ring-emerald-200/70">
+              <Sprout className="h-3.5 w-3.5 text-ok" />
               Portal Operacional Sustentável
             </div>
           </div>
 
-          <div className="mb-6 flex rounded-xl bg-black/25 p-1">
+          <div className="mb-6 flex rounded-xl bg-sunk p-1">
             <button
               type="button"
               onClick={() => {
@@ -232,8 +241,8 @@ export const LoginPage: React.FC = () => {
               }}
               className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition ${
                 mode === 'login'
-                  ? 'bg-white/5 text-white shadow-xs'
-                  : 'text-emerald-100/85 hover:text-emerald-50'
+                  ? 'bg-surface text-ink shadow-xs'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               <Lock className="h-4 w-4" />
@@ -247,8 +256,8 @@ export const LoginPage: React.FC = () => {
               }}
               className={`flex flex-1 items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition ${
                 mode === 'register'
-                  ? 'bg-white/5 text-white shadow-xs'
-                  : 'text-emerald-100/85 hover:text-emerald-50'
+                  ? 'bg-surface text-ink shadow-xs'
+                  : 'text-ink-2 hover:text-ink'
               }`}
             >
               <UserPlus className="h-4 w-4" />
@@ -256,10 +265,10 @@ export const LoginPage: React.FC = () => {
             </button>
           </div>
 
-          <h2 className="text-2xl font-bold text-white">
+          <h2 className="text-2xl font-bold text-ink">
             {mode === 'login' ? 'Bem-vindo de volta' : 'Junte-se à operação'}
           </h2>
-          <p className="mt-1 text-sm text-emerald-100/85">
+          <p className="mt-1 text-sm text-ink-2">
             {mode === 'login'
               ? 'Informe suas credenciais para acompanhar coletas, materiais e resultados.'
               : 'Novas contas iniciam como Operador de Coleta (ajustável pelo Administrador).'}
@@ -269,7 +278,7 @@ export const LoginPage: React.FC = () => {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-emerald-50">
+                  <label className="mb-1 block text-xs font-semibold text-ink">
                     Nome Completo *
                   </label>
                   <div className="relative">
@@ -280,26 +289,26 @@ export const LoginPage: React.FC = () => {
                       value={nomeCompleto}
                       onChange={(e) => setNomeCompleto(e.target.value)}
                       placeholder="Ex.: Lucas Ferreira Silva"
-                      className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
+                      className="w-full rounded-xl border border-line-2 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-emerald-50">CPF *</label>
+                  <label className="mb-1 block text-xs font-semibold text-ink">CPF *</label>
                   <input
                     type="text"
                     required
                     value={cpf}
                     onChange={(e) => setCpf(e.target.value)}
                     placeholder="Somente números (11 dígitos)"
-                    className="w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
+                    className="w-full rounded-xl border border-line-2 bg-surface px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
                   />
                 </div>
               </>
             )}
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-emerald-50">E-mail *</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">E-mail *</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-2.5 h-4 w-4 text-emerald-600/60" />
                 <input
@@ -308,13 +317,13 @@ export const LoginPage: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="usuario@reciclagreste.com.br"
-                  className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
+                  className="w-full rounded-xl border border-line-2 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-emerald-50">Senha *</label>
+              <label className="mb-1 block text-xs font-semibold text-ink">Senha *</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-2.5 h-4 w-4 text-emerald-600/60" />
                 <input
@@ -323,13 +332,13 @@ export const LoginPage: React.FC = () => {
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-white/15 bg-white/5 py-2.5 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
+                  className="w-full rounded-xl border border-line-2 bg-surface py-2.5 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/15"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-300">
+              <div className="rounded-xl border border-bad/30 bg-bad/10 px-3.5 py-2.5 text-sm text-bad">
                 {error}
               </div>
             )}

@@ -6,6 +6,7 @@ export type ScreenKey =
   | 'FUNCIONARIOS'
   | 'CARGOS'
   | 'ORDENS_SERVICO'
+  | 'MOTORISTA'
   | 'PERMISSOES';
 
 export type StatusMaterial =
@@ -38,6 +39,8 @@ export interface CargoPermissao {
   podeCriar: boolean;
   podeEditar: boolean;
   podeExcluir: boolean;
+  /** Só tem efeito em ORDENS_SERVICO: oculta valores (R$) das ordens de serviço. */
+  ocultarValores?: boolean;
 }
 
 export interface Usuario {
@@ -132,6 +135,10 @@ export interface OrdemServico {
   prazo_locacao_dias: number | null;
   observacoes: string;
   motivo_cancelamento: string;
+  /** Data/hora (ISO) em que o motorista iniciou a coleta/entrega. */
+  inicio_execucao?: string | null;
+  /** Data/hora (ISO) em que a ordem foi finalizada. */
+  fim_execucao?: string | null;
 }
 
 export interface OrdemServicoMaterial {
@@ -178,6 +185,12 @@ export const SCREEN_DEFINITIONS: ScreenDefinition[] = [
     label: 'Dashboard Financeiro',
     path: '/dashboard',
     description: 'KPIs financeiros, itens mais/menos vendidos, valor em estoque e perdas.',
+  },
+  {
+    key: 'MOTORISTA',
+    label: 'Área do Motorista',
+    path: '/motorista',
+    description: 'Coletas e locações atribuídas ao motorista, rota no Maps, início/fim e relatório de tempos.',
   },
   {
     key: 'ORDENS_SERVICO',

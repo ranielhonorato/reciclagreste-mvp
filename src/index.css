@@ -37,8 +37,84 @@
   --color-lime-eco: #d4f07a;
 }
 
+@theme inline {
+  --color-page: var(--c-page);
+  --color-modal: var(--c-modal);
+  --color-ink: var(--c-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-ink-3: var(--c-ink-3);
+  --color-ink-4: var(--c-ink-4);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+  --color-sunk: var(--c-sunk);
+  --color-line: var(--c-line);
+  --color-line-2: var(--c-line-2);
+  --color-ok: var(--c-ok);
+  --color-warn: var(--c-warn);
+  --color-bad: var(--c-bad);
+  --color-info: var(--c-info);
+  --color-hi: var(--c-hi);
+}
+
 @layer base {
+  /* Modo escuro (padrão). Blocos sempre escuros reaplicam estes valores. */
+  :root,
+  .on-dark,
+  .eco-dark,
+  .nature-header,
+  .eco-impact,
+  .eco-botanical-pattern {
+    --c-page: #0c1f14;
+    --c-modal: #14301b;
+    --c-ink: #f2f8ec;
+    --c-ink-2: #d3e4c3;
+    --c-ink-3: #b4c9a3;
+    --c-ink-4: #8fa686;
+    --c-surface: rgba(255, 255, 255, 0.05);
+    --c-surface-2: rgba(255, 255, 255, 0.10);
+    --c-surface-3: rgba(255, 255, 255, 0.15);
+    --c-sunk: rgba(0, 0, 0, 0.25);
+    --c-line: rgba(255, 255, 255, 0.10);
+    --c-line-2: rgba(255, 255, 255, 0.17);
+    --c-ok: #a0ca80;
+    --c-warn: #f4da7a;
+    --c-bad: #e49d7b;
+    --c-info: #7fc3a5;
+    --c-hi: #d4f07a;
+    --c-card: rgba(255, 255, 255, 0.045);
+    --c-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px -16px rgba(0, 0, 0, 0.55);
+    --c-modal-bg: linear-gradient(160deg, #1c3f26 0%, #14301b 100%);
+    color: var(--c-ink);
+  }
+
+  /* Modo claro: superfícies brancas, texto escuro e campos limpos */
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --c-page: #f1f3e6;
+    --c-modal: #fffffb;
+    --c-ink: #17261a;
+    --c-ink-2: #3b4a35;
+    --c-ink-3: #55624d;
+    --c-ink-4: #6f7a67;
+    --c-surface: #ffffff;
+    --c-surface-2: rgba(31, 61, 31, 0.07);
+    --c-surface-3: rgba(31, 61, 31, 0.11);
+    --c-sunk: rgba(31, 61, 31, 0.08);
+    --c-line: rgba(31, 61, 31, 0.13);
+    --c-line-2: rgba(31, 61, 31, 0.24);
+    --c-ok: #2f6f2a;
+    --c-warn: #8a5a0a;
+    --c-bad: #a23d25;
+    --c-info: #1d7466;
+    --c-hi: #2f7a2a;
+    --c-card: #fffffb;
+    --c-card-shadow: 0 1px 2px rgba(31, 61, 31, 0.06), 0 10px 26px -14px rgba(31, 61, 31, 0.18);
+    --c-modal-bg: #fffffb;
+  }
+
   :root { color-scheme: dark; }
+  :root[data-theme="light"] { color-scheme: light; }
 
   html { font-size: 16px; }
 
@@ -47,16 +123,21 @@
     font-weight: 450;
     line-height: 1.55;
     letter-spacing: 0.005em;
-    background-color: #0c1f14;
+    background-color: var(--c-page);
     background-image:
       radial-gradient(1100px 520px at 100% -8%, rgba(246, 217, 122, 0.10), transparent 62%),
       radial-gradient(900px 600px at -10% 105%, rgba(79, 148, 64, 0.20), transparent 62%);
     background-attachment: fixed;
-    color: #e8f2de;
+    color: var(--c-ink);
   }
 
-  option { background: #14301b; color: #eef6e6; }
-  ::placeholder { color: rgba(198, 224, 173, 0.55); }
+  option { background: var(--c-modal); color: var(--c-ink); }
+  :root[data-theme="light"] body {
+    background-image:
+      radial-gradient(1100px 520px at 100% -8%, rgba(246, 217, 122, 0.20), transparent 62%),
+      radial-gradient(900px 600px at -10% 105%, rgba(120, 176, 88, 0.16), transparent 62%);
+  }
+  ::placeholder { color: var(--c-ink-4); opacity: 0.85; }
   ::selection { background: rgba(212, 240, 122, 0.35); color: #ffffff; }
 
   h1, h2, h3 {
@@ -85,18 +166,18 @@
 
 @layer utilities {
   .eco-card {
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.10);
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
     border-radius: 1.25rem;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 12px 28px -16px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--c-card-shadow);
   }
 
   /* Janelas (modais): opacas para o formulário ler bem */
   .eco-modal {
-    background: linear-gradient(160deg, #1c3f26 0%, #14301b 100%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: var(--c-modal-bg);
+    border: 1px solid var(--c-line-2);
     border-radius: 1.5rem;
-    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
   }
 
   /* Cartão escuro (mesmo visual do Resultado Operacional) */

@@ -31,18 +31,18 @@ import {
 } from '../utils/formatters';
 
 const STATUS_BADGE: Record<StatusOs, string> = {
-  ABERTA: 'bg-sky-400/10 text-sky-800 border-sky-400/30',
-  EM_ANDAMENTO: 'bg-amber-300/10 text-amber-200 border-amber-300/30',
-  CONCLUIDA: 'bg-white/5 text-emerald-200 border-white/15',
-  CANCELADA: 'bg-rose-400/10 text-rose-200 border-rose-400/30',
+  ABERTA: 'bg-info/10 text-info border-info/30',
+  EM_ANDAMENTO: 'bg-warn/10 text-warn border-warn/30',
+  CONCLUIDA: 'bg-surface text-ok border-line-2',
+  CANCELADA: 'bg-bad/10 text-bad border-bad/30',
 };
 
 const MAT_BADGE: Record<StatusMaterial, string> = {
-  BRUTO_RECEBIDO: 'bg-white/10 text-emerald-50',
-  TRIADO: 'bg-sky-400/10 text-sky-300',
-  TRATADO: 'bg-teal-400/10 text-teal-300',
-  VENDIDO: 'bg-white/5 text-emerald-300',
-  PERDIDO: 'bg-rose-400/10 text-rose-300',
+  BRUTO_RECEBIDO: 'bg-surface-2 text-ink',
+  TRIADO: 'bg-info/10 text-info',
+  TRATADO: 'bg-info/10 text-info',
+  VENDIDO: 'bg-surface text-ok',
+  PERDIDO: 'bg-bad/10 text-bad',
 };
 
 const KANBAN_COLUMNS: { status: StatusOs; title: string; accent: string }[] = [
@@ -71,7 +71,13 @@ export const ServiceOrdersPage: React.FC = () => {
     deleteServiceOrder,
     upsertMaterial,
     deleteMaterial,
+    hideOsValues,
   } = useDatabase();
+
+  // Cargos sem acesso a valores não definem preços: novos itens entram zerados.
+  const emptyMat: MaterialItemInput = hideOsValues
+    ? { ...EMPTY_MAT, valor_custo_kg: 0, valor_venda_kg: 0 }
+    : EMPTY_MAT;
 
   const [viewMode, setViewMode] = useState<'kanban' | 'table' | 'materials'>('kanban');
   const [search, setSearch] = useState('');
@@ -92,7 +98,7 @@ export const ServiceOrdersPage: React.FC = () => {
   const [prazoDias, setPrazoDias] = useState<number>(7);
   const [observacoes, setObservacoes] = useState('');
   const [motivoCancelamento, setMotivoCancelamento] = useState('');
-  const [osMateriais, setOsMateriais] = useState<MaterialItemInput[]>([{ ...EMPTY_MAT }]);
+  const [osMateriais, setOsMateriais] = useState<MaterialItemInput[]>([{ ...emptyMat }]);
   const [osError, setOsError] = useState<string | null>(null);
 
   const [cancelTarget, setCancelTarget] = useState<OrdemServico | null>(null);
@@ -103,7 +109,7 @@ export const ServiceOrdersPage: React.FC = () => {
   const [deleteMatError, setDeleteMatError] = useState<string | null>(null);
 
   const [matModalOpen, setMatModalOpen] = useState(false);
-  const [matForm, setMatForm] = useState<MaterialItemInput>({ ...EMPTY_MAT });
+  const [matForm, setMatForm] = useState<MaterialItemInput>({ ...emptyMat });
   const [matError, setMatError] = useState<string | null>(null);
 
   const canCreate = canAction('ORDENS_SERVICO', 'podeCriar');
@@ -186,7 +192,7 @@ export const ServiceOrdersPage: React.FC = () => {
     setPrazoDias(7);
     setObservacoes('');
     setMotivoCancelamento('');
-    setOsMateriais([{ ...EMPTY_MAT }]);
+    setOsMateriais([{ ...emptyMat }]);
     setOsError(null);
     setOsModalOpen(true);
   };
@@ -214,7 +220,7 @@ export const ServiceOrdersPage: React.FC = () => {
             valor_venda_kg: m.valor_venda_kg,
             status: m.status,
           }))
-        : [{ ...EMPTY_MAT }]
+        : [{ ...emptyMat }]
     );
     setOsError(null);
     setOsModalOpen(true);
@@ -278,7 +284,7 @@ export const ServiceOrdersPage: React.FC = () => {
 
   const attachExistingMaterial = (idx: number, matIdStr: string) => {
     if (!matIdStr) {
-      setOsMateriais((prev) => prev.map((item, i) => (i === idx ? { ...EMPTY_MAT } : item)));
+      setOsMateriais((prev) => prev.map((item, i) => (i === idx ? { ...emptyMat } : item)));
       return;
     }
     const found = db.materiais.find((m) => m.id_material === Number(matIdStr));
@@ -316,7 +322,7 @@ export const ServiceOrdersPage: React.FC = () => {
         status: mat.status,
       });
     } else {
-      setMatForm({ ...EMPTY_MAT });
+      setMatForm({ ...emptyMat });
     }
     setMatError(null);
     setMatModalOpen(true);
@@ -340,10 +346,10 @@ export const ServiceOrdersPage: React.FC = () => {
       {/* Header */}
       <div className="nature-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="text-2xl font-bold text-ink">
             Ordens de Serviço &amp; Solicitações de Retirada
           </h1>
-          <p className="text-sm text-emerald-100/85">
+          <p className="text-sm text-ink-2">
             Controle o fluxo operacional de coletas, locações de caçambas (PJ), triagem e vendas de lotes.
           </p>
         </div>
@@ -374,14 +380,14 @@ export const ServiceOrdersPage: React.FC = () => {
 
       {/* View Switch + Filters */}
       <div className="flex flex-col gap-3 eco-card p-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex flex-wrap gap-1.5 rounded-xl bg-black/25 p-1">
+        <div className="flex flex-wrap gap-1.5 rounded-xl bg-sunk p-1">
           <button
             type="button"
             onClick={() => setViewMode('kanban')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === 'kanban'
-                ? 'bg-white/5 text-white shadow-2xs'
-                : 'text-emerald-100/85 hover:text-emerald-50'
+                ? 'bg-surface text-ink shadow-2xs'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
             <Kanban className="h-3.5 w-3.5" />
@@ -392,8 +398,8 @@ export const ServiceOrdersPage: React.FC = () => {
             onClick={() => setViewMode('table')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === 'table'
-                ? 'bg-white/5 text-white shadow-2xs'
-                : 'text-emerald-100/85 hover:text-emerald-50'
+                ? 'bg-surface text-ink shadow-2xs'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
             <List className="h-3.5 w-3.5" />
@@ -404,8 +410,8 @@ export const ServiceOrdersPage: React.FC = () => {
             onClick={() => setViewMode('materials')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
               viewMode === 'materials'
-                ? 'bg-white/5 text-white shadow-2xs'
-                : 'text-emerald-100/85 hover:text-emerald-50'
+                ? 'bg-surface text-ink shadow-2xs'
+                : 'text-ink-2 hover:text-ink'
             }`}
           >
             <Package className="h-3.5 w-3.5" />
@@ -422,14 +428,14 @@ export const ServiceOrdersPage: React.FC = () => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Buscar #OS, cliente, responsável..."
-                className="w-full rounded-xl border border-white/15 py-2 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-xl border border-line-2 py-2 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <select
               value={tipoFilter}
               onChange={(e) => setTipoFilter(e.target.value as TipoOs | 'ALL')}
-              className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-emerald-50 focus:border-emerald-500 focus:outline-none"
+              className="rounded-xl border border-line-2 bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-emerald-500 focus:outline-none"
             >
               <option value="ALL">Todos os Tipos</option>
               {(Object.keys(TIPO_OS_LABELS) as TipoOs[]).map((t) => (
@@ -442,7 +448,7 @@ export const ServiceOrdersPage: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as StatusOs | 'ALL')}
-              className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-medium text-emerald-50 focus:border-emerald-500 focus:outline-none"
+              className="rounded-xl border border-line-2 bg-surface px-3 py-2 text-xs font-medium text-ink focus:border-emerald-500 focus:outline-none"
             >
               <option value="ALL">Todos os Status</option>
               {(Object.keys(STATUS_OS_LABELS) as StatusOs[]).map((s) => (
@@ -463,20 +469,20 @@ export const ServiceOrdersPage: React.FC = () => {
             return (
               <div
                 key={col.status}
-                className={`flex flex-col rounded-2xl border border-white/10 border-t-4 bg-white/5 p-3 shadow-sm shadow-emerald-950/5 ${col.accent}`}
+                className={`flex flex-col rounded-2xl border border-line border-t-4 bg-surface p-3 shadow-sm shadow-emerald-950/5 ${col.accent}`}
               >
                 <div className="mb-3 flex items-center justify-between px-1">
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-50">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink">
                     {col.title}
                   </span>
-                  <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-xs font-bold text-emerald-50 ring-1 ring-emerald-900/10">
+                  <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-ink ring-1 ring-emerald-900/10">
                     {colOrders.length}
                   </span>
                 </div>
 
                 <div className="space-y-3">
                   {colOrders.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-white/15 bg-white/5 p-4 text-center text-xs text-emerald-200/60">
+                    <div className="rounded-xl border border-dashed border-line-2 bg-surface p-4 text-center text-xs text-ink-4">
                       Nenhuma OS nesta etapa
                     </div>
                   ) : (
@@ -491,47 +497,49 @@ export const ServiceOrdersPage: React.FC = () => {
                         <div
                           key={os.id_os}
                           onClick={() => setDetailOs(os)}
-                          className="cursor-pointer rounded-xl border border-white/10 bg-white/5 p-3.5 shadow-2xs transition hover:border-emerald-400/60 hover:shadow-sm"
+                          className="cursor-pointer rounded-xl border border-line bg-surface p-3.5 shadow-2xs transition hover:border-emerald-400/60 hover:shadow-sm"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <span className="font-mono text-xs font-bold text-white">
+                            <span className="font-mono text-xs font-bold text-ink">
                               OS #{os.id_os}
                             </span>
-                            <span className="rounded-full bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
+                            <span className="rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-ok">
                               {TIPO_OS_LABELS[os.tipo]}
                             </span>
                           </div>
 
-                          <div className="mt-2 text-sm font-semibold text-white">
+                          <div className="mt-2 text-sm font-semibold text-ink">
                             {getClientName(os.Cliente_Usuario_idUsuario)}
                           </div>
-                          <div className="mt-0.5 flex items-center gap-1 text-xs text-emerald-200/80">
+                          <div className="mt-0.5 flex items-center gap-1 text-xs text-ink-3">
                             <Truck className="h-3 w-3 text-emerald-600/70" />
                             <span>{getEmployeeName(os.Funcionario_idFuncionario)}</span>
                           </div>
 
                           {os.tipo === 'LOCACAO_CACAMBA' && (
-                            <div className="mt-2 rounded-lg bg-teal-400/10 px-2.5 py-1 text-xs font-medium text-teal-300">
+                            <div className="mt-2 rounded-lg bg-info/10 px-2.5 py-1 text-xs font-medium text-info">
                               {os.quantidade_cacambas} caçamba(s) · {os.prazo_locacao_dias} dias
                             </div>
                           )}
 
-                          <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2 text-xs text-emerald-100/85 tabular-nums">
+                          <div className="mt-2.5 flex items-center justify-between border-t border-line pt-2 text-xs text-ink-2 tabular-nums">
                             <span>{formatWeight(pesoTotal)}</span>
-                            <span className="font-semibold text-emerald-300">
-                              {formatCurrency(valorEst)}
-                            </span>
+                            {!hideOsValues && (
+                              <span className="font-semibold text-ok">
+                                {formatCurrency(valorEst)}
+                              </span>
+                            )}
                           </div>
 
                           {os.observacoes && (
-                            <p className="mt-1.5 line-clamp-2 text-xs text-emerald-200/80">
+                            <p className="mt-1.5 line-clamp-2 text-xs text-ink-3">
                               {os.observacoes}
                             </p>
                           )}
 
                           {/* Workflow Quick Actions */}
                           <div
-                            className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/10 pt-2.5"
+                            className="mt-3 flex flex-wrap items-center justify-between gap-1.5 border-t border-line pt-2.5"
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="flex items-center gap-1">
@@ -541,7 +549,7 @@ export const ServiceOrdersPage: React.FC = () => {
                                   onClick={() =>
                                     transitionServiceOrderStatus(os.id_os, 'EM_ANDAMENTO')
                                   }
-                                  className="inline-flex items-center gap-1 rounded-lg bg-amber-300/10 px-2 py-1 text-xs font-semibold text-amber-200 hover:bg-amber-300/15"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-warn/10 px-2 py-1 text-xs font-semibold text-warn hover:bg-warn/15"
                                 >
                                   Iniciar <ArrowRight className="h-3 w-3" />
                                 </button>
@@ -552,7 +560,7 @@ export const ServiceOrdersPage: React.FC = () => {
                                   onClick={() =>
                                     transitionServiceOrderStatus(os.id_os, 'CONCLUIDA')
                                   }
-                                  className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 text-xs font-semibold text-emerald-200 hover:bg-emerald-400/15"
+                                  className="inline-flex items-center gap-1 rounded-lg bg-surface px-2 py-1 text-xs font-semibold text-ok hover:bg-ok/15"
                                 >
                                   <CheckCircle2 className="h-3 w-3" /> Concluir
                                 </button>
@@ -565,7 +573,7 @@ export const ServiceOrdersPage: React.FC = () => {
                                       setCancelReason('');
                                       setCancelTarget(os);
                                     }}
-                                    className="rounded-lg p-1 text-emerald-200/60 hover:bg-rose-400/10 hover:text-rose-300"
+                                    className="rounded-lg p-1 text-ink-4 hover:bg-bad/10 hover:text-bad"
                                     title="Cancelar OS"
                                   >
                                     <Ban className="h-3.5 w-3.5" />
@@ -577,7 +585,7 @@ export const ServiceOrdersPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => setDetailOs(os)}
-                                className="rounded-lg p-1 text-emerald-200/60 hover:bg-white/5 hover:text-emerald-300"
+                                className="rounded-lg p-1 text-ink-4 hover:bg-surface hover:text-ok"
                                 title="Ver detalhes"
                               >
                                 <Eye className="h-3.5 w-3.5" />
@@ -586,7 +594,7 @@ export const ServiceOrdersPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => openEditOs(os)}
-                                  className="rounded-lg p-1 text-emerald-200/60 hover:bg-white/5 hover:text-emerald-50"
+                                  className="rounded-lg p-1 text-ink-4 hover:bg-surface hover:text-ink"
                                   title="Editar OS"
                                 >
                                   <Edit3 className="h-3.5 w-3.5" />
@@ -596,7 +604,7 @@ export const ServiceOrdersPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => setDeleteOsTarget(os)}
-                                  className="rounded-lg p-1 text-emerald-200/60 hover:bg-rose-400/10 hover:text-rose-300"
+                                  className="rounded-lg p-1 text-ink-4 hover:bg-bad/10 hover:text-bad"
                                   title="Excluir OS"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
@@ -620,7 +628,7 @@ export const ServiceOrdersPage: React.FC = () => {
         <div className="overflow-hidden eco-card">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 bg-white/5 text-xs font-semibold uppercase tracking-wider text-emerald-200/80">
+              <thead className="border-b border-line bg-surface text-xs font-semibold uppercase tracking-wider text-ink-3">
                 <tr>
                   <th className="px-5 py-3.5">OS</th>
                   <th className="px-5 py-3.5">Tipo &amp; Status</th>
@@ -630,7 +638,7 @@ export const ServiceOrdersPage: React.FC = () => {
                   <th className="px-5 py-3.5 text-right">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-line">
                 {filteredOrders.map((os) => {
                   const mats = getOsMaterials(os.id_os);
                   const peso = mats.reduce((acc, m) => acc + m.peso_kg, 0);
@@ -639,14 +647,14 @@ export const ServiceOrdersPage: React.FC = () => {
                     <tr
                       key={os.id_os}
                       onClick={() => setDetailOs(os)}
-                      className="cursor-pointer transition hover:bg-white/5"
+                      className="cursor-pointer transition hover:bg-surface"
                     >
                       <td className="px-5 py-4">
-                        <div className="font-mono font-bold text-white">#{os.id_os}</div>
-                        <div className="text-xs text-emerald-200/60">{formatDateBR(os.data_abertura)}</div>
+                        <div className="font-mono font-bold text-ink">#{os.id_os}</div>
+                        <div className="text-xs text-ink-4">{formatDateBR(os.data_abertura)}</div>
                       </td>
                       <td className="px-5 py-4">
-                        <div className="text-xs font-semibold text-emerald-50">
+                        <div className="text-xs font-semibold text-ink">
                           {TIPO_OS_LABELS[os.tipo]}
                         </div>
                         <span
@@ -657,22 +665,22 @@ export const ServiceOrdersPage: React.FC = () => {
                           {STATUS_OS_LABELS[os.status]}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-emerald-50">
+                      <td className="px-5 py-4 text-ink">
                         {getClientName(os.Cliente_Usuario_idUsuario)}
                       </td>
-                      <td className="px-5 py-4 text-emerald-50">
+                      <td className="px-5 py-4 text-ink">
                         {getEmployeeName(os.Funcionario_idFuncionario)}
                       </td>
                       <td className="px-5 py-4 tabular-nums">
-                        <div className="font-semibold text-emerald-50">{formatWeight(peso)}</div>
-                        <div className="text-xs text-emerald-300">{formatCurrency(valor)}</div>
+                        <div className="font-semibold text-ink">{formatWeight(peso)}</div>
+                        {!hideOsValues && <div className="text-xs text-ok">{formatCurrency(valor)}</div>}
                       </td>
                       <td className="px-5 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => setDetailOs(os)}
-                            className="rounded-lg p-2 text-emerald-200/80 hover:bg-white/5 hover:text-emerald-300"
+                            className="rounded-lg p-2 text-ink-3 hover:bg-surface hover:text-ok"
                             title="Ver detalhes"
                           >
                             <Eye className="h-4 w-4" />
@@ -681,7 +689,7 @@ export const ServiceOrdersPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openEditOs(os)}
-                              className="rounded-lg p-2 text-emerald-200/80 hover:bg-white/5 hover:text-white"
+                              className="rounded-lg p-2 text-ink-3 hover:bg-surface hover:text-ink"
                             >
                               <Edit3 className="h-4 w-4" />
                             </button>
@@ -690,7 +698,7 @@ export const ServiceOrdersPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setDeleteOsTarget(os)}
-                              className="rounded-lg p-2 text-emerald-200/80 hover:bg-rose-400/10 hover:text-rose-300"
+                              className="rounded-lg p-2 text-ink-3 hover:bg-bad/10 hover:text-bad"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -711,25 +719,25 @@ export const ServiceOrdersPage: React.FC = () => {
         <div className="overflow-hidden eco-card">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-white/10 bg-white/5 text-xs font-semibold uppercase tracking-wider text-emerald-200/80">
+              <thead className="border-b border-line bg-surface text-xs font-semibold uppercase tracking-wider text-ink-3">
                 <tr>
                   <th className="px-5 py-3.5">Lote</th>
                   <th className="px-5 py-3.5">Material</th>
                   <th className="px-5 py-3.5">Status</th>
                   <th className="px-5 py-3.5 text-right">Peso Aproveitado</th>
                   <th className="px-5 py-3.5 text-right">Peso Perdido</th>
-                  <th className="px-5 py-3.5 text-right">Custo / Venda (kg)</th>
-                  <th className="px-5 py-3.5 text-right">Valor Estimado</th>
+                  {!hideOsValues && <th className="px-5 py-3.5 text-right">Custo / Venda (kg)</th>}
+                  {!hideOsValues && <th className="px-5 py-3.5 text-right">Valor Estimado</th>}
                   {(canEdit || canDelete) && <th className="px-5 py-3.5 text-right">Ações</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-line">
                 {db.materiais.map((mat) => (
-                  <tr key={mat.id_material} className="hover:bg-white/5">
-                    <td className="px-5 py-3.5 font-mono text-xs text-emerald-200/80">
+                  <tr key={mat.id_material} className="hover:bg-surface">
+                    <td className="px-5 py-3.5 font-mono text-xs text-ink-3">
                       #{mat.id_material}
                     </td>
-                    <td className="px-5 py-3.5 font-semibold text-white">{mat.tipo}</td>
+                    <td className="px-5 py-3.5 font-semibold text-ink">{mat.tipo}</td>
                     <td className="px-5 py-3.5">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
@@ -742,15 +750,19 @@ export const ServiceOrdersPage: React.FC = () => {
                     <td className="px-5 py-3.5 text-right tabular-nums">
                       {formatWeight(mat.peso_kg)}
                     </td>
-                    <td className="px-5 py-3.5 text-right text-rose-300 tabular-nums">
+                    <td className="px-5 py-3.5 text-right text-bad tabular-nums">
                       {formatWeight(mat.peso_perdido_kg)}
                     </td>
-                    <td className="px-5 py-3.5 text-right text-xs text-emerald-100/85 tabular-nums">
-                      {formatCurrency(mat.valor_custo_kg)} / {formatCurrency(mat.valor_venda_kg)}
-                    </td>
-                    <td className="px-5 py-3.5 text-right font-semibold text-emerald-300 tabular-nums">
-                      {formatCurrency(mat.peso_kg * mat.valor_venda_kg)}
-                    </td>
+                    {!hideOsValues && (
+                      <td className="px-5 py-3.5 text-right text-xs text-ink-2 tabular-nums">
+                        {formatCurrency(mat.valor_custo_kg)} / {formatCurrency(mat.valor_venda_kg)}
+                      </td>
+                    )}
+                    {!hideOsValues && (
+                      <td className="px-5 py-3.5 text-right font-semibold text-ok tabular-nums">
+                        {formatCurrency(mat.peso_kg * mat.valor_venda_kg)}
+                      </td>
+                    )}
                     {(canEdit || canDelete) && (
                       <td className="px-5 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1">
@@ -758,7 +770,7 @@ export const ServiceOrdersPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openMaterialModal(mat)}
-                              className="rounded-lg p-1.5 text-emerald-200/80 hover:bg-white/5"
+                              className="rounded-lg p-1.5 text-ink-3 hover:bg-surface"
                             >
                               <Edit3 className="h-4 w-4" />
                             </button>
@@ -770,7 +782,7 @@ export const ServiceOrdersPage: React.FC = () => {
                                 setDeleteMatError(null);
                                 setDeleteMatTarget(mat);
                               }}
-                              className="rounded-lg p-1.5 text-emerald-200/80 hover:bg-rose-400/10 hover:text-rose-300"
+                              className="rounded-lg p-1.5 text-ink-3 hover:bg-bad/10 hover:text-bad"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -796,9 +808,9 @@ export const ServiceOrdersPage: React.FC = () => {
       >
         {detailOs && (
           <div className="space-y-4 text-sm">
-            <div className="grid gap-3 rounded-xl border border-white/10 bg-white/5 p-4 sm:grid-cols-2">
+            <div className="grid gap-3 rounded-xl border border-line bg-surface p-4 sm:grid-cols-2">
               <div>
-                <div className="text-xs text-emerald-200/80">Status</div>
+                <div className="text-xs text-ink-3">Status</div>
                 <span
                   className={`mt-1 inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
                     STATUS_BADGE[detailOs.status]
@@ -808,28 +820,28 @@ export const ServiceOrdersPage: React.FC = () => {
                 </span>
               </div>
               <div>
-                <div className="text-xs text-emerald-200/80">Abertura / Conclusão</div>
-                <div className="font-medium text-white">
+                <div className="text-xs text-ink-3">Abertura / Conclusão</div>
+                <div className="font-medium text-ink">
                   {formatDateBR(detailOs.data_abertura)} ·{' '}
                   {detailOs.data_conclusao ? formatDateBR(detailOs.data_conclusao) : 'Em aberto'}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-emerald-200/80">Cliente</div>
-                <div className="font-semibold text-white">
+                <div className="text-xs text-ink-3">Cliente</div>
+                <div className="font-semibold text-ink">
                   {getClientName(detailOs.Cliente_Usuario_idUsuario)}
                 </div>
               </div>
               <div>
-                <div className="text-xs text-emerald-200/80">Funcionário Responsável</div>
-                <div className="font-semibold text-white">
+                <div className="text-xs text-ink-3">Funcionário Responsável</div>
+                <div className="font-semibold text-ink">
                   {getEmployeeName(detailOs.Funcionario_idFuncionario)}
                 </div>
               </div>
               {detailOs.tipo === 'LOCACAO_CACAMBA' && (
                 <div className="sm:col-span-2">
-                  <div className="text-xs text-emerald-200/80">Detalhes da Locação</div>
-                  <div className="font-semibold text-teal-300">
+                  <div className="text-xs text-ink-3">Detalhes da Locação</div>
+                  <div className="font-semibold text-info">
                     {detailOs.quantidade_cacambas} caçamba(s) · Prazo de{' '}
                     {detailOs.prazo_locacao_dias} dia(s)
                   </div>
@@ -837,14 +849,14 @@ export const ServiceOrdersPage: React.FC = () => {
               )}
               {detailOs.observacoes && (
                 <div className="sm:col-span-2">
-                  <div className="text-xs text-emerald-200/80">Observações</div>
-                  <p className="mt-0.5 text-emerald-50">{detailOs.observacoes}</p>
+                  <div className="text-xs text-ink-3">Observações</div>
+                  <p className="mt-0.5 text-ink">{detailOs.observacoes}</p>
                 </div>
               )}
               {detailOs.motivo_cancelamento && (
                 <div className="sm:col-span-2">
-                  <div className="text-xs text-rose-300">Motivo do Cancelamento</div>
-                  <p className="mt-0.5 font-medium text-rose-300">
+                  <div className="text-xs text-bad">Motivo do Cancelamento</div>
+                  <p className="mt-0.5 font-medium text-bad">
                     {detailOs.motivo_cancelamento}
                   </p>
                 </div>
@@ -852,17 +864,17 @@ export const ServiceOrdersPage: React.FC = () => {
             </div>
 
             <div>
-              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-emerald-200/80">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-3">
                 Materiais Vinculados
               </h4>
-              <div className="divide-y divide-white/10 rounded-xl border border-white/15">
+              <div className="divide-y divide-line rounded-xl border border-line-2">
                 {getOsMaterials(detailOs.id_os).map((mat) => (
                   <div
                     key={mat.id_material}
                     className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs"
                   >
                     <div>
-                      <span className="font-semibold text-white">{mat.tipo}</span>
+                      <span className="font-semibold text-ink">{mat.tipo}</span>
                       <span
                         className={`ml-2 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                           MAT_BADGE[mat.status]
@@ -872,15 +884,17 @@ export const ServiceOrdersPage: React.FC = () => {
                       </span>
                     </div>
                     <div className="flex items-center gap-3 tabular-nums">
-                      <span className="text-emerald-100/85">{formatWeight(mat.peso_kg)}</span>
+                      <span className="text-ink-2">{formatWeight(mat.peso_kg)}</span>
                       {mat.peso_perdido_kg > 0 && (
-                        <span className="text-rose-300">
+                        <span className="text-bad">
                           Perda: {formatWeight(mat.peso_perdido_kg)}
                         </span>
                       )}
-                      <span className="font-bold text-emerald-300">
-                        {formatCurrency(mat.peso_kg * mat.valor_venda_kg)}
-                      </span>
+                      {!hideOsValues && (
+                        <span className="font-bold text-ok">
+                          {formatCurrency(mat.peso_kg * mat.valor_venda_kg)}
+                        </span>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -901,11 +915,11 @@ export const ServiceOrdersPage: React.FC = () => {
         <form onSubmit={handleSaveOs} className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">Tipo de OS *</label>
+              <label className="mb-1 block text-xs font-medium text-ink">Tipo de OS *</label>
               <select
                 value={osTipo}
                 onChange={(e) => handleTipoChange(e.target.value as TipoOs)}
-                className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               >
                 {(Object.keys(TIPO_OS_LABELS) as TipoOs[]).map((t) => (
                   <option key={t} value={t}>
@@ -916,11 +930,11 @@ export const ServiceOrdersPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">Status *</label>
+              <label className="mb-1 block text-xs font-medium text-ink">Status *</label>
               <select
                 value={osStatus}
                 onChange={(e) => setOsStatus(e.target.value as StatusOs)}
-                className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               >
                 {(Object.keys(STATUS_OS_LABELS) as StatusOs[]).map((s) => (
                   <option key={s} value={s}>
@@ -931,13 +945,13 @@ export const ServiceOrdersPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Funcionário Responsável *
               </label>
               <select
                 value={osFuncId}
                 onChange={(e) => setOsFuncId(Number(e.target.value))}
-                className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               >
                 {db.funcionarios.map((f) => (
                   <option key={f.idFuncionario} value={f.idFuncionario}>
@@ -948,13 +962,13 @@ export const ServiceOrdersPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Cliente {osTipo === 'LOCACAO_CACAMBA' ? '(Exclusivo PJ *)' : ''}
               </label>
               <select
                 value={osClientUserId}
                 onChange={(e) => handleClientChange(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               >
                 {osTipo !== 'LOCACAO_CACAMBA' && <option value="">Sem cliente (interno)</option>}
                 {availableClientsForTipo.map((c) => (
@@ -967,13 +981,13 @@ export const ServiceOrdersPage: React.FC = () => {
 
             {osClientUserId && (
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-emerald-50">
+                <label className="mb-1 block text-xs font-medium text-ink">
                   Endereço de Coleta / Entrega
                 </label>
                 <select
                   value={osEnderecoId}
                   onChange={(e) => setOsEnderecoId(e.target.value ? Number(e.target.value) : '')}
-                  className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
                 >
                   <option value="">Selecione um endereço do cliente...</option>
                   {clientAddresses.map((a) => (
@@ -988,7 +1002,7 @@ export const ServiceOrdersPage: React.FC = () => {
             {osTipo === 'LOCACAO_CACAMBA' && (
               <>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-emerald-50">
+                  <label className="mb-1 block text-xs font-medium text-ink">
                     Quantidade de Caçambas *
                   </label>
                   <input
@@ -996,11 +1010,11 @@ export const ServiceOrdersPage: React.FC = () => {
                     min={1}
                     value={qtdCacambas}
                     onChange={(e) => setQtdCacambas(Number(e.target.value))}
-                    className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-emerald-50">
+                  <label className="mb-1 block text-xs font-medium text-ink">
                     Prazo de Locação (dias) *
                   </label>
                   <input
@@ -1008,26 +1022,26 @@ export const ServiceOrdersPage: React.FC = () => {
                     min={1}
                     value={prazoDias}
                     onChange={(e) => setPrazoDias(Number(e.target.value))}
-                    className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
                   />
                 </div>
               </>
             )}
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-emerald-50">Observações</label>
+              <label className="mb-1 block text-xs font-medium text-ink">Observações</label>
               <textarea
                 rows={2}
                 value={observacoes}
                 onChange={(e) => setObservacoes(e.target.value)}
                 placeholder="Detalhes da coleta, triagem ou entrega..."
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             {osStatus === 'CANCELADA' && (
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-rose-300">
+                <label className="mb-1 block text-xs font-medium text-bad">
                   Motivo do Cancelamento
                 </label>
                 <input
@@ -1035,22 +1049,22 @@ export const ServiceOrdersPage: React.FC = () => {
                   value={motivoCancelamento}
                   onChange={(e) => setMotivoCancelamento(e.target.value)}
                   placeholder="Informe o motivo do cancelamento..."
-                  className="w-full rounded-lg border border-rose-400/30 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+                  className="w-full rounded-lg border border-bad/30 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
                 />
               </div>
             )}
           </div>
 
-          <div className="space-y-3 border-t border-white/10 pt-4">
+          <div className="space-y-3 border-t border-line pt-4">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-emerald-50">
-                <Layers className="h-4 w-4 text-emerald-300" />
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+                <Layers className="h-4 w-4 text-ok" />
                 Materiais Recicláveis da OS *
               </span>
               <button
                 type="button"
-                onClick={() => setOsMateriais((prev) => [...prev, { ...EMPTY_MAT }])}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-white/5"
+                onClick={() => setOsMateriais((prev) => [...prev, { ...emptyMat }])}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold text-ok hover:bg-surface"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Adicionar Item
@@ -1060,13 +1074,13 @@ export const ServiceOrdersPage: React.FC = () => {
             {osMateriais.map((mat, idx) => (
               <div
                 key={idx}
-                className="space-y-2.5 rounded-xl border border-white/15 bg-white/5 p-3.5"
+                className="space-y-2.5 rounded-xl border border-line-2 bg-surface p-3.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <select
                     value={mat.id_material ?? ''}
                     onChange={(e) => attachExistingMaterial(idx, e.target.value)}
-                    className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs text-emerald-50"
+                    className="rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-xs text-ink"
                   >
                     <option value="">+ Criar novo lote de material</option>
                     {db.materiais.map((existing) => (
@@ -1083,7 +1097,7 @@ export const ServiceOrdersPage: React.FC = () => {
                       onClick={() =>
                         setOsMateriais((prev) => prev.filter((_, i) => i !== idx))
                       }
-                      className="text-xs font-medium text-rose-300 hover:underline"
+                      className="text-xs font-medium text-bad hover:underline"
                     >
                       Remover item
                     </button>
@@ -1092,26 +1106,26 @@ export const ServiceOrdersPage: React.FC = () => {
 
                 <div className="grid gap-2 sm:grid-cols-6">
                   <div className="sm:col-span-2">
-                    <label className="mb-0.5 block text-xs text-emerald-200/80">Tipo</label>
+                    <label className="mb-0.5 block text-xs text-ink-3">Tipo</label>
                     <input
                       type="text"
                       value={mat.tipo}
                       onChange={(e) => updateMatLine(idx, { tipo: e.target.value })}
-                      className="w-full rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-0.5 block text-xs text-emerald-200/80">Peso (kg)</label>
+                    <label className="mb-0.5 block text-xs text-ink-3">Peso (kg)</label>
                     <input
                       type="number"
                       step="0.1"
                       value={mat.peso_kg}
                       onChange={(e) => updateMatLine(idx, { peso_kg: Number(e.target.value) })}
-                      className="w-full rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-0.5 block text-xs text-emerald-200/80">Perda (kg)</label>
+                    <label className="mb-0.5 block text-xs text-ink-3">Perda (kg)</label>
                     <input
                       type="number"
                       step="0.1"
@@ -1120,11 +1134,13 @@ export const ServiceOrdersPage: React.FC = () => {
                       onChange={(e) =>
                         updateMatLine(idx, { peso_perdido_kg: Number(e.target.value) })
                       }
-                      className="w-full rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-xs"
                     />
                   </div>
+                  {!hideOsValues && (
+                    <>
                   <div>
-                    <label className="mb-0.5 block text-xs text-emerald-200/80">Custo/kg (R$)</label>
+                    <label className="mb-0.5 block text-xs text-ink-3">Custo/kg (R$)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -1133,11 +1149,11 @@ export const ServiceOrdersPage: React.FC = () => {
                       onChange={(e) =>
                         updateMatLine(idx, { valor_custo_kg: Number(e.target.value) })
                       }
-                      className="w-full rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-xs"
                     />
                   </div>
                   <div>
-                    <label className="mb-0.5 block text-xs text-emerald-200/80">Venda/kg (R$)</label>
+                    <label className="mb-0.5 block text-xs text-ink-3">Venda/kg (R$)</label>
                     <input
                       type="number"
                       step="0.01"
@@ -1146,11 +1162,13 @@ export const ServiceOrdersPage: React.FC = () => {
                       onChange={(e) =>
                         updateMatLine(idx, { valor_venda_kg: Number(e.target.value) })
                       }
-                      className="w-full rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-xs"
                     />
                   </div>
+                    </>
+                  )}
                   <div className="sm:col-span-6">
-                    <label className="mb-0.5 block text-xs text-emerald-200/80">
+                    <label className="mb-0.5 block text-xs text-ink-3">
                       Estágio do Material (StatusMaterial)
                     </label>
                     <select
@@ -1158,7 +1176,7 @@ export const ServiceOrdersPage: React.FC = () => {
                       onChange={(e) =>
                         updateMatLine(idx, { status: e.target.value as StatusMaterial })
                       }
-                      className="w-full rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-xs"
                     >
                       {(Object.keys(STATUS_MATERIAL_LABELS) as StatusMaterial[]).map((st) => (
                         <option key={st} value={st}>
@@ -1173,16 +1191,16 @@ export const ServiceOrdersPage: React.FC = () => {
           </div>
 
           {osError && (
-            <div className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-300">
+            <div className="rounded-xl border border-bad/30 bg-bad/10 px-3.5 py-2.5 text-sm text-bad">
               {osError}
             </div>
           )}
 
-          <div className="flex justify-end gap-2.5 border-t border-white/10 pt-4">
+          <div className="flex justify-end gap-2.5 border-t border-line pt-4">
             <button
               type="button"
               onClick={() => setOsModalOpen(false)}
-              className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-emerald-50 hover:bg-white/5"
+              className="rounded-lg border border-line-2 px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
             >
               Cancelar
             </button>
@@ -1205,7 +1223,7 @@ export const ServiceOrdersPage: React.FC = () => {
         maxWidthClass="max-w-md"
       >
         <div className="space-y-4">
-          <p className="text-sm text-emerald-100/85">
+          <p className="text-sm text-ink-2">
             Informe a justificativa do cancelamento desta Ordem de Serviço:
           </p>
           <textarea
@@ -1213,13 +1231,13 @@ export const ServiceOrdersPage: React.FC = () => {
             value={cancelReason}
             onChange={(e) => setCancelReason(e.target.value)}
             placeholder="Ex.: Cliente solicitou reagendamento / carga contaminada"
-            className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
+            className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-rose-500 focus:outline-none"
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setCancelTarget(null)}
-              className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-emerald-50"
+              className="rounded-lg border border-line-2 px-4 py-2 text-sm font-medium text-ink"
             >
               Voltar
             </button>
@@ -1248,7 +1266,7 @@ export const ServiceOrdersPage: React.FC = () => {
       >
         <form onSubmit={handleSaveMaterial} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-emerald-50">
+            <label className="mb-1 block text-xs font-medium text-ink">
               Tipo / Categoria *
             </label>
             <input
@@ -1256,23 +1274,23 @@ export const ServiceOrdersPage: React.FC = () => {
               required
               value={matForm.tipo}
               onChange={(e) => setMatForm((p) => ({ ...p, tipo: e.target.value }))}
-              className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">Peso (kg) *</label>
+              <label className="mb-1 block text-xs font-medium text-ink">Peso (kg) *</label>
               <input
                 type="number"
                 step="0.1"
                 required
                 value={matForm.peso_kg}
                 onChange={(e) => setMatForm((p) => ({ ...p, peso_kg: Number(e.target.value) }))}
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Peso Perdido (kg)
               </label>
               <input
@@ -1283,11 +1301,13 @@ export const ServiceOrdersPage: React.FC = () => {
                 onChange={(e) =>
                   setMatForm((p) => ({ ...p, peso_perdido_kg: Number(e.target.value) }))
                 }
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm"
               />
             </div>
+            {!hideOsValues && (
+              <>
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Custo/kg (R$)
               </label>
               <input
@@ -1298,11 +1318,11 @@ export const ServiceOrdersPage: React.FC = () => {
                 onChange={(e) =>
                   setMatForm((p) => ({ ...p, valor_custo_kg: Number(e.target.value) }))
                 }
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Venda/kg (R$)
               </label>
               <input
@@ -1313,18 +1333,20 @@ export const ServiceOrdersPage: React.FC = () => {
                 onChange={(e) =>
                   setMatForm((p) => ({ ...p, valor_venda_kg: Number(e.target.value) }))
                 }
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm"
               />
             </div>
+              </>
+            )}
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-emerald-50">Status</label>
+            <label className="mb-1 block text-xs font-medium text-ink">Status</label>
             <select
               value={matForm.status}
               onChange={(e) =>
                 setMatForm((p) => ({ ...p, status: e.target.value as StatusMaterial }))
               }
-              className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm"
             >
               {(Object.keys(STATUS_MATERIAL_LABELS) as StatusMaterial[]).map((st) => (
                 <option key={st} value={st}>
@@ -1334,7 +1356,7 @@ export const ServiceOrdersPage: React.FC = () => {
             </select>
           </div>
           {matError && (
-            <div className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-3 py-2 text-sm text-rose-300">
+            <div className="rounded-xl border border-bad/30 bg-bad/10 px-3 py-2 text-sm text-bad">
               {matError}
             </div>
           )}
@@ -1342,7 +1364,7 @@ export const ServiceOrdersPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setMatModalOpen(false)}
-              className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-emerald-50"
+              className="rounded-lg border border-line-2 px-4 py-2 text-sm font-medium text-ink"
             >
               Cancelar
             </button>

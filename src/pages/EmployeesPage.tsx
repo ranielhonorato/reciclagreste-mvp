@@ -188,8 +188,8 @@ export const EmployeesPage: React.FC = () => {
 
       <div className="nature-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Controle de Funcionários</h1>
-          <p className="text-sm text-emerald-100/85">
+          <h1 className="text-2xl font-bold text-ink">Controle de Funcionários</h1>
+          <p className="text-sm text-ink-2">
             Gestão da equipe, atribuição de cargos, contatos e vinculação direta a Ordens de Serviço.
           </p>
         </div>
@@ -214,13 +214,13 @@ export const EmployeesPage: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nome, matrícula, CPF ou e-mail..."
-            className="w-full rounded-xl border border-white/15 py-2 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-xl border border-line-2 py-2 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none"
           />
         </div>
         <select
           value={cargoFilter}
           onChange={(e) => setCargoFilter(e.target.value)}
-          className="rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-sm text-emerald-50 focus:border-emerald-500 focus:outline-none"
+          className="rounded-xl border border-line-2 bg-surface px-3 py-2 text-sm text-ink focus:border-emerald-500 focus:outline-none"
         >
           <option value="ALL">Todos os Cargos ({db.funcionarios.length})</option>
           {db.cargos.map((c) => (
@@ -235,7 +235,7 @@ export const EmployeesPage: React.FC = () => {
       <div className="overflow-hidden eco-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-white/10 bg-white/5 text-xs font-semibold uppercase tracking-wider text-emerald-200/80">
+            <thead className="border-b border-line bg-surface text-xs font-semibold uppercase tracking-wider text-ink-3">
               <tr>
                 <th className="px-5 py-3.5">Funcionário</th>
                 <th className="px-5 py-3.5">Cargo / Matrícula</th>
@@ -244,10 +244,10 @@ export const EmployeesPage: React.FC = () => {
                 <th className="px-5 py-3.5 text-right">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-line">
               {filteredEmployees.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-5 py-10 text-center text-emerald-200/80">
+                  <td colSpan={5} className="px-5 py-10 text-center text-ink-3">
                     Nenhum funcionário encontrado.
                   </td>
                 </tr>
@@ -272,17 +272,17 @@ export const EmployeesPage: React.FC = () => {
                     <tr
                       key={emp.idFuncionario}
                       onClick={() => openOsLinkage(emp)}
-                      className="cursor-pointer transition hover:bg-white/5"
+                      className="cursor-pointer transition hover:bg-surface"
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-emerald-300">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface text-ok">
                             <UserCheck className="h-4 w-4" />
                           </div>
                           <div>
-                            <div className="font-semibold text-white">{emp.nomeCompleto}</div>
-                            <div className="text-xs text-emerald-200/80">{user?.email}</div>
-                            <div className="font-mono text-xs text-emerald-200/60">
+                            <div className="font-semibold text-ink">{emp.nomeCompleto}</div>
+                            <div className="text-xs text-ink-3">{user?.email}</div>
+                            <div className="font-mono text-xs text-ink-4">
                               CPF: {formatCPF(emp.cpf)}
                             </div>
                           </div>
@@ -290,15 +290,15 @@ export const EmployeesPage: React.FC = () => {
                       </td>
 
                       <td className="px-5 py-4">
-                        <span className="inline-flex rounded-full bg-white/5 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
+                        <span className="inline-flex rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-ok">
                           {cargo?.nomeCargo ?? '—'}
                         </span>
-                        <div className="mt-1 font-mono text-xs text-emerald-200/80">
+                        <div className="mt-1 font-mono text-xs text-ink-3">
                           Matrícula: {emp.matricula}
                         </div>
                       </td>
 
-                      <td className="px-5 py-4 text-xs text-emerald-100/85">
+                      <td className="px-5 py-4 text-xs text-ink-2">
                         <div className="space-y-1">
                           {empPhones.map((t) => (
                             <div key={t.idTelefone} className="flex items-center gap-1.5">
@@ -307,7 +307,7 @@ export const EmployeesPage: React.FC = () => {
                             </div>
                           ))}
                           {empAddresses[0] && (
-                            <div className="flex items-center gap-1.5 text-emerald-200/80">
+                            <div className="flex items-center gap-1.5 text-ink-3">
                               <MapPin className="h-3 w-3 text-emerald-600/70" />
                               {empAddresses[0].bairro}, {empAddresses[0].cidade}
                             </div>
@@ -319,9 +319,9 @@ export const EmployeesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openOsLinkage(emp)}
-                          className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-emerald-50 transition hover:border-emerald-400 hover:bg-emerald-400/15"
+                          className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-ink transition hover:border-emerald-400 hover:bg-ok/15"
                         >
-                          <Link2 className="h-3.5 w-3.5 text-emerald-300" />
+                          <Link2 className="h-3.5 w-3.5 text-ok" />
                           <span>
                             {linkedOs.length} OS ({activeOsCount} ativas)
                           </span>
@@ -333,7 +333,7 @@ export const EmployeesPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openOsLinkage(emp)}
-                            className="rounded-lg p-2 text-emerald-200/80 hover:bg-white/5 hover:text-emerald-300"
+                            className="rounded-lg p-2 text-ink-3 hover:bg-surface hover:text-ok"
                             title="Ver ficha e Ordens de Serviço"
                           >
                             {canEdit ? <ClipboardList className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -342,7 +342,7 @@ export const EmployeesPage: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => openEditModal(emp)}
-                              className="rounded-lg p-2 text-emerald-200/80 hover:bg-white/5 hover:text-white"
+                              className="rounded-lg p-2 text-ink-3 hover:bg-surface hover:text-ink"
                               title="Editar funcionário"
                             >
                               <Edit3 className="h-4 w-4" />
@@ -355,7 +355,7 @@ export const EmployeesPage: React.FC = () => {
                                 setDeleteError(null);
                                 setDeleteTarget(emp);
                               }}
-                              className="rounded-lg p-2 text-emerald-200/80 hover:bg-rose-400/10 hover:text-rose-300"
+                              className="rounded-lg p-2 text-ink-3 hover:bg-bad/10 hover:text-bad"
                               title="Remover funcionário"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -382,7 +382,7 @@ export const EmployeesPage: React.FC = () => {
         <form onSubmit={handleSave} className="space-y-5">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 Nome Completo *
               </label>
               <input
@@ -390,12 +390,12 @@ export const EmployeesPage: React.FC = () => {
                 required
                 value={nomeCompleto}
                 onChange={(e) => setNomeCompleto(e.target.value)}
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 CPF (11 dígitos) *
               </label>
               <input
@@ -403,27 +403,27 @@ export const EmployeesPage: React.FC = () => {
                 required
                 value={cpf}
                 onChange={(e) => setCpf(e.target.value)}
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">Matrícula *</label>
+              <label className="mb-1 block text-xs font-medium text-ink">Matrícula *</label>
               <input
                 type="text"
                 required
                 value={matricula}
                 onChange={(e) => setMatricula(e.target.value)}
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm uppercase focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm uppercase focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">Cargo *</label>
+              <label className="mb-1 block text-xs font-medium text-ink">Cargo *</label>
               <select
                 value={cargoId}
                 onChange={(e) => setCargoId(Number(e.target.value))}
-                className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               >
                 {db.cargos.map((c) => (
                   <option key={c.idCargo} value={c.idCargo}>
@@ -434,7 +434,7 @@ export const EmployeesPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 E-mail de Acesso *
               </label>
               <input
@@ -442,12 +442,12 @@ export const EmployeesPage: React.FC = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-emerald-50">
+              <label className="mb-1 block text-xs font-medium text-ink">
                 {editingEmpId !== null
                   ? 'Nova Senha (deixe em branco para manter a atual)'
                   : 'Senha Inicial *'}
@@ -457,7 +457,7 @@ export const EmployeesPage: React.FC = () => {
                 required={editingEmpId === null}
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               />
             </div>
           </div>
@@ -470,16 +470,16 @@ export const EmployeesPage: React.FC = () => {
           />
 
           {formError && (
-            <div className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-300">
+            <div className="rounded-xl border border-bad/30 bg-bad/10 px-3.5 py-2.5 text-sm text-bad">
               {formError}
             </div>
           )}
 
-          <div className="flex justify-end gap-2.5 border-t border-white/10 pt-4">
+          <div className="flex justify-end gap-2.5 border-t border-line pt-4">
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-emerald-50 hover:bg-white/5"
+              className="rounded-lg border border-line-2 px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
             >
               Cancelar
             </button>
@@ -508,9 +508,9 @@ export const EmployeesPage: React.FC = () => {
         {linkEmp && (
           <div className="space-y-5">
             {canEdit && (
-              <div className="flex flex-col gap-2 rounded-xl border border-white/15 bg-white/5 p-4 sm:flex-row sm:items-end">
+              <div className="flex flex-col gap-2 rounded-xl border border-line-2 bg-surface p-4 sm:flex-row sm:items-end">
                 <div className="flex-1">
-                  <label className="mb-1 block text-xs font-semibold text-emerald-50">
+                  <label className="mb-1 block text-xs font-semibold text-ink">
                     Vincular OS existente a {linkEmp.nomeCompleto}
                   </label>
                   <select
@@ -518,7 +518,7 @@ export const EmployeesPage: React.FC = () => {
                     onChange={(e) =>
                       setOsToAssignId(e.target.value ? Number(e.target.value) : '')
                     }
-                    className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                    className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
                   >
                     <option value="">Selecione uma Ordem de Serviço...</option>
                     {db.ordensServico
@@ -543,24 +543,24 @@ export const EmployeesPage: React.FC = () => {
             )}
 
             {linkMessage && (
-              <div className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-sm text-emerald-200">
+              <div className="rounded-xl border border-line-2 bg-surface px-3.5 py-2 text-sm text-ok">
                 {linkMessage}
               </div>
             )}
 
             <div className="space-y-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-emerald-200/80">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-3">
                 OS atualmente atribuídas (
                 {db.ordensServico.filter((o) => o.Funcionario_idFuncionario === linkEmp.idFuncionario).length}
                 )
               </h3>
               {db.ordensServico.filter((o) => o.Funcionario_idFuncionario === linkEmp.idFuncionario)
                 .length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 p-6 text-center text-sm text-emerald-200/80">
+                <div className="rounded-xl border border-dashed border-line-2 p-6 text-center text-sm text-ink-3">
                   Nenhuma Ordem de Serviço vinculada a este funcionário.
                 </div>
               ) : (
-                <div className="divide-y divide-white/10 rounded-xl border border-white/15">
+                <div className="divide-y divide-line rounded-xl border border-line-2">
                   {db.ordensServico
                     .filter((o) => o.Funcionario_idFuncionario === linkEmp.idFuncionario)
                     .map((os) => (
@@ -570,17 +570,17 @@ export const EmployeesPage: React.FC = () => {
                       >
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-mono text-sm font-bold text-white">
+                            <span className="font-mono text-sm font-bold text-ink">
                               OS #{os.id_os}
                             </span>
-                            <span className="rounded-md bg-white/10 px-2 py-0.5 text-xs font-semibold text-emerald-50">
+                            <span className="rounded-md bg-surface-2 px-2 py-0.5 text-xs font-semibold text-ink">
                               {TIPO_OS_LABELS[os.tipo]}
                             </span>
-                            <span className="rounded-md bg-white/5 px-2 py-0.5 text-xs font-semibold text-emerald-300">
+                            <span className="rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-ok">
                               {STATUS_OS_LABELS[os.status]}
                             </span>
                           </div>
-                          <div className="mt-1 text-xs text-emerald-200/80">
+                          <div className="mt-1 text-xs text-ink-3">
                             Cliente: {getClientName(os.Cliente_Usuario_idUsuario)} · Abertura:{' '}
                             {formatDateBR(os.data_abertura)}
                           </div>
@@ -588,11 +588,11 @@ export const EmployeesPage: React.FC = () => {
 
                         {canEdit && (
                           <div className="flex items-center gap-2">
-                            <label className="text-xs text-emerald-200/80">Transferir para:</label>
+                            <label className="text-xs text-ink-3">Transferir para:</label>
                             <select
                               value={os.Funcionario_idFuncionario}
                               onChange={(e) => handleReassignOs(os.id_os, Number(e.target.value))}
-                              className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
+                              className="rounded-lg border border-line-2 bg-surface px-2.5 py-1.5 text-xs focus:border-emerald-500 focus:outline-none"
                             >
                               {db.funcionarios.map((f) => (
                                 <option key={f.idFuncionario} value={f.idFuncionario}>

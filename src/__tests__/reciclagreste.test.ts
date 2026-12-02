@@ -184,4 +184,28 @@ describe('Motor de Métricas Financeiras (Dashboard)', () => {
     expect(filteredPet.rankingCompleto.every((r) => r.tipo === 'Plástico PET')).toBe(true);
     expect(filteredPet.receitaVendas).toBeLessThan(metrics.receitaVendas);
   });
+  it('registra início e fim da execução e calcula a duração da OS', () => {
+    const db = createInitialSeed();
+    const started = ops.startServiceOrder(db, 107);
+    const os = started.ordensServico.find((o) => o.id_os === 107)!;
+    expect(os.status).toBe('EM_ANDAMENTO');
+    expect(os.inicio_execucao).toBeTruthy();
+    expect(os.fim_execucao).toBeNull();
+    expect(() => ops.startServiceOrder(started, 107)).toThrow();
+
+    const done = ops.transitionServiceOrderStatus(started, 107, 'CONCLUIDA');
+    const fin = done.ordensServico.find((o) => o.id_os === 107)!;
+    expect(fin.fim_execucao).toBeTruthy();
+    expect(fin.inicio_execucao).toBe(os.inicio_execucao);
+  });
+
+  it('permite ocultar valores das OS por cargo', () => {
+    const db = createInitialSeed();
+    const motorista = db.cargos.find((c) => c.nomeCargo === 'Motorista')!;
+    expect(ops.getPermissionsForCargo(db, motorista.idCargo).ORDENS_SERVICO.ocultarValores).toBe(true);
+    const next = ops.setOsValuesHidden(db, 1, true);
+    expect(ops.getPermissionsForCargo(next, 1).ORDENS_SERVICO.ocultarValores).toBe(true);
+    const back = ops.setOsValuesHidden(next, 1, false);
+    expect(ops.getPermissionsForCargo(back, 1).ORDENS_SERVICO.ocultarValores).toBe(false);
+  });
 });

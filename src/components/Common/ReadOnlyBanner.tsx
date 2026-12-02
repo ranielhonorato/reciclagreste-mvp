@@ -13,9 +13,9 @@ export const ReadOnlyBanner: React.FC<ReadOnlyBannerProps> = ({ screen }) => {
   if (!isViewOnly(screen)) return null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs text-emerald-50">
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line-2 bg-surface px-4 py-2.5 text-xs text-ink">
       <div className="flex items-center gap-2">
-        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-400/15 text-emerald-300">
+        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-ok/15 text-ok">
           <Eye className="h-3.5 w-3.5" />
         </span>
         <span>
@@ -23,7 +23,7 @@ export const ReadOnlyBanner: React.FC<ReadOnlyBannerProps> = ({ screen }) => {
           dados e abrir detalhes nesta tela, sem alterações cadastrais.
         </span>
       </div>
-      <span className="rounded-full bg-white/5 px-2.5 py-0.5 text-xs font-semibold text-emerald-200 ring-1 ring-white/20">
+      <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-ok ring-1 ring-line-2">
         Apenas Visualizar
       </span>
     </div>

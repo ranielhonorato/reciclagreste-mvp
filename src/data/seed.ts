@@ -1,5 +1,17 @@
 import { ReciclAgresteDatabase, ScreenKey } from '../types/database';
 
+/** Data/hora ISO N dias atrás, no horário local informado (+ minutos extras). */
+function dateTimeAgo(days: number, hour: number, minute: number, addMinutes = 0): string {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  date.setHours(hour, minute + addMinutes, 0, 0);
+  return date.toISOString();
+}
+
+function minutesAgoISO(minutes: number): string {
+  return new Date(Date.now() - minutes * 60000).toISOString();
+}
+
 function daysAgo(days: number): string {
   const date = new Date();
   date.setDate(date.getDate() - days);
@@ -9,6 +21,7 @@ function daysAgo(days: number): string {
 const ALL_SCREENS: ScreenKey[] = [
   'DASHBOARD',
   'ORDENS_SERVICO',
+  'MOTORISTA',
   'CLIENTES',
   'FUNCIONARIOS',
   'CARGOS',
@@ -19,7 +32,9 @@ export function createInitialSeed(): ReciclAgresteDatabase {
   let permId = 1;
   const buildPerm = (
     cargoId: number,
-    allowed: Partial<Record<ScreenKey, { v?: boolean; c?: boolean; e?: boolean; d?: boolean }>>
+    allowed: Partial<
+      Record<ScreenKey, { v?: boolean; c?: boolean; e?: boolean; d?: boolean; hideValues?: boolean }>
+    >
   ) =>
     ALL_SCREENS.map((screen) => {
       const cfg = allowed[screen] ?? {};
@@ -31,6 +46,7 @@ export function createInitialSeed(): ReciclAgresteDatabase {
         podeCriar: Boolean(cfg.c),
         podeEditar: Boolean(cfg.e),
         podeExcluir: Boolean(cfg.d),
+        ocultarValores: Boolean(cfg.hideValues),
       };
     });
 
@@ -60,12 +76,19 @@ export function createInitialSeed(): ReciclAgresteDatabase {
         valorSalario: 1850,
         descricao: 'Pesagem, separação de materiais recicláveis no pátio e registro de perdas/descartes.',
       },
+      {
+        idCargo: 5,
+        nomeCargo: 'Motorista',
+        valorSalario: 2400,
+        descricao: 'Execução de coletas e entregas/locações de caçambas, com registro de início e fim de cada ordem.',
+      },
     ],
 
     permissoes: [
       ...buildPerm(1, {
         DASHBOARD: { v: true, c: true, e: true, d: true },
         ORDENS_SERVICO: { v: true, c: true, e: true, d: true },
+        MOTORISTA: { v: true, c: true, e: true, d: true },
         CLIENTES: { v: true, c: true, e: true, d: true },
         FUNCIONARIOS: { v: true, c: true, e: true, d: true },
         CARGOS: { v: true, c: true, e: true, d: true },
@@ -94,6 +117,10 @@ export function createInitialSeed(): ReciclAgresteDatabase {
         FUNCIONARIOS: { v: false },
         CARGOS: { v: false },
         PERMISSOES: { v: false },
+      }),
+      ...buildPerm(5, {
+        ORDENS_SERVICO: { v: true, hideValues: true },
+        MOTORISTA: { v: true, e: true },
       }),
     ],
 
@@ -181,6 +208,23 @@ export function createInitialSeed(): ReciclAgresteDatabase {
         ativo: true,
         criadoEm: daysAgo(50),
       },
+      // Motoristas (11..12)
+      {
+        idUsuario: 11,
+        tipoUsuario: 'FUNCIONARIO',
+        email: 'motorista@reciclagreste.com.br',
+        senha: '123',
+        ativo: true,
+        criadoEm: daysAgo(45),
+      },
+      {
+        idUsuario: 12,
+        tipoUsuario: 'FUNCIONARIO',
+        email: 'motorista2@reciclagreste.com.br',
+        senha: '123',
+        ativo: true,
+        criadoEm: daysAgo(30),
+      },
     ],
 
     funcionarios: [
@@ -215,6 +259,22 @@ export function createInitialSeed(): ReciclAgresteDatabase {
         matricula: 'MAT0004',
         Usuario_idUsuario: 4,
         Cargo_idCargo: 4,
+      },
+      {
+        idFuncionario: 5,
+        nomeCompleto: 'José Carlos Lima',
+        cpf: '55566677788',
+        matricula: 'MAT0005',
+        Usuario_idUsuario: 11,
+        Cargo_idCargo: 5,
+      },
+      {
+        idFuncionario: 6,
+        nomeCompleto: 'Marcos Antônio Souza',
+        cpf: '66677788899',
+        matricula: 'MAT0006',
+        Usuario_idUsuario: 12,
+        Cargo_idCargo: 5,
       },
     ],
 
@@ -536,6 +596,102 @@ export function createInitialSeed(): ReciclAgresteDatabase {
 
     ordensServico: [
       {
+        id_os: 110,
+        data_abertura: daysAgo(0),
+        data_conclusao: null,
+        tipo: 'COLETA_CLIENTE',
+        status: 'ABERTA',
+        Funcionario_idFuncionario: 6,
+        Cliente_Usuario_idUsuario: 7,
+        Endereco_idEndereco: 5,
+        quantidade_cacambas: null,
+        prazo_locacao_dias: null,
+        observacoes: 'Coleta de papel e plástico em condomínio; portaria libera até 17h.',
+        motivo_cancelamento: '',
+        inicio_execucao: null,
+        fim_execucao: null,
+      },
+      {
+        id_os: 111,
+        data_abertura: daysAgo(1),
+        data_conclusao: null,
+        tipo: 'LOCACAO_CACAMBA',
+        status: 'ABERTA',
+        Funcionario_idFuncionario: 5,
+        Cliente_Usuario_idUsuario: 10,
+        Endereco_idEndereco: 8,
+        quantidade_cacambas: 2,
+        prazo_locacao_dias: 10,
+        observacoes: 'Entrega de 2 caçambas de 5m³ no pátio da indústria.',
+        motivo_cancelamento: '',
+        inicio_execucao: null,
+        fim_execucao: null,
+      },
+      {
+        id_os: 112,
+        data_abertura: daysAgo(3),
+        data_conclusao: daysAgo(3),
+        tipo: 'COLETA_CLIENTE',
+        status: 'CONCLUIDA',
+        Funcionario_idFuncionario: 5,
+        Cliente_Usuario_idUsuario: 5,
+        Endereco_idEndereco: 3,
+        quantidade_cacambas: null,
+        prazo_locacao_dias: null,
+        observacoes: 'Coleta residencial concluída sem intercorrências.',
+        motivo_cancelamento: '',
+        inicio_execucao: dateTimeAgo(3, 8, 10),
+        fim_execucao: dateTimeAgo(3, 8, 10, 55),
+      },
+      {
+        id_os: 113,
+        data_abertura: daysAgo(4),
+        data_conclusao: daysAgo(4),
+        tipo: 'LOCACAO_CACAMBA',
+        status: 'CONCLUIDA',
+        Funcionario_idFuncionario: 5,
+        Cliente_Usuario_idUsuario: 9,
+        Endereco_idEndereco: 7,
+        quantidade_cacambas: 2,
+        prazo_locacao_dias: 20,
+        observacoes: 'Entrega de caçambas na obra; posicionamento com guincho.',
+        motivo_cancelamento: '',
+        inicio_execucao: dateTimeAgo(4, 13, 30),
+        fim_execucao: dateTimeAgo(4, 13, 30, 105),
+      },
+      {
+        id_os: 114,
+        data_abertura: daysAgo(2),
+        data_conclusao: daysAgo(2),
+        tipo: 'COLETA_CLIENTE',
+        status: 'CONCLUIDA',
+        Funcionario_idFuncionario: 6,
+        Cliente_Usuario_idUsuario: 6,
+        Endereco_idEndereco: 4,
+        quantidade_cacambas: null,
+        prazo_locacao_dias: null,
+        observacoes: 'Retirada de sucata metálica em oficina.',
+        motivo_cancelamento: '',
+        inicio_execucao: dateTimeAgo(2, 14, 0),
+        fim_execucao: dateTimeAgo(2, 14, 0, 80),
+      },
+      {
+        id_os: 115,
+        data_abertura: daysAgo(1),
+        data_conclusao: daysAgo(1),
+        tipo: 'COLETA_CLIENTE',
+        status: 'CONCLUIDA',
+        Funcionario_idFuncionario: 6,
+        Cliente_Usuario_idUsuario: 8,
+        Endereco_idEndereco: 6,
+        quantidade_cacambas: null,
+        prazo_locacao_dias: null,
+        observacoes: 'Retirada de papelão nas docas.',
+        motivo_cancelamento: '',
+        inicio_execucao: dateTimeAgo(1, 9, 15),
+        fim_execucao: dateTimeAgo(1, 9, 15, 42),
+      },
+      {
         id_os: 101,
         data_abertura: daysAgo(10),
         data_conclusao: daysAgo(5),
@@ -597,13 +753,15 @@ export function createInitialSeed(): ReciclAgresteDatabase {
         data_conclusao: null,
         tipo: 'COLETA_CLIENTE',
         status: 'EM_ANDAMENTO',
-        Funcionario_idFuncionario: 2,
+        Funcionario_idFuncionario: 5,
         Cliente_Usuario_idUsuario: 5,
         Endereco_idEndereco: 3,
         quantidade_cacambas: null,
         prazo_locacao_dias: null,
         observacoes: 'Coleta residencial agendada para o período da tarde.',
         motivo_cancelamento: '',
+        inicio_execucao: minutesAgoISO(52),
+        fim_execucao: null,
       },
       {
         id_os: 106,
@@ -611,13 +769,15 @@ export function createInitialSeed(): ReciclAgresteDatabase {
         data_conclusao: null,
         tipo: 'LOCACAO_CACAMBA',
         status: 'EM_ANDAMENTO',
-        Funcionario_idFuncionario: 2,
+        Funcionario_idFuncionario: 5,
         Cliente_Usuario_idUsuario: 9,
         Endereco_idEndereco: 7,
         quantidade_cacambas: 3,
         prazo_locacao_dias: 15,
         observacoes: 'Locação de 3 caçambas estacionárias de 5m³ para obra BR-424.',
         motivo_cancelamento: '',
+        inicio_execucao: minutesAgoISO(125),
+        fim_execucao: null,
       },
       {
         id_os: 107,
@@ -625,7 +785,7 @@ export function createInitialSeed(): ReciclAgresteDatabase {
         data_conclusao: null,
         tipo: 'COLETA_CLIENTE',
         status: 'ABERTA',
-        Funcionario_idFuncionario: 4,
+        Funcionario_idFuncionario: 5,
         Cliente_Usuario_idUsuario: 8,
         Endereco_idEndereco: 6,
         quantidade_cacambas: null,

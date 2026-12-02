@@ -59,14 +59,14 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
       {/* Telefones */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <label className="flex items-center gap-1.5 text-sm font-medium text-emerald-50">
-            <Phone className="h-4 w-4 text-emerald-300" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            <Phone className="h-4 w-4 text-ok" />
             Telefones de Contato *
           </label>
           <button
             type="button"
             onClick={addPhone}
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-ok hover:bg-surface"
           >
             <Plus className="h-3.5 w-3.5" />
             Adicionar Telefone
@@ -80,13 +80,13 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
                 value={tel.numeroTelefone}
                 onChange={(e) => updatePhone(idx, e.target.value)}
                 placeholder="87999990000 (DDD + número)"
-                className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               />
               {telefones.length > 1 && (
                 <button
                   type="button"
                   onClick={() => removePhone(idx)}
-                  className="rounded-lg p-2 text-emerald-200/60 hover:bg-rose-400/10 hover:text-rose-300"
+                  className="rounded-lg p-2 text-ink-4 hover:bg-bad/10 hover:text-bad"
                   title="Remover telefone"
                 >
                   <Trash2 className="h-4 w-4" />
@@ -100,14 +100,14 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
       {/* Endereços */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <label className="flex items-center gap-1.5 text-sm font-medium text-emerald-50">
-            <MapPin className="h-4 w-4 text-emerald-300" />
+          <label className="flex items-center gap-1.5 text-sm font-medium text-ink">
+            <MapPin className="h-4 w-4 text-ok" />
             Endereços *
           </label>
           <button
             type="button"
             onClick={addAddress}
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-white/5"
+            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-ok hover:bg-surface"
           >
             <Plus className="h-3.5 w-3.5" />
             Adicionar Endereço
@@ -116,17 +116,17 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
         {enderecos.map((end, idx) => (
           <div
             key={idx}
-            className="space-y-2.5 rounded-xl border border-white/15 bg-white/5 p-3.5"
+            className="space-y-2.5 rounded-xl border border-line-2 bg-surface p-3.5"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-200/80">
+              <span className="text-xs font-semibold uppercase tracking-wider text-ink-3">
                 Endereço {idx + 1}
               </span>
               {enderecos.length > 1 && (
                 <button
                   type="button"
                   onClick={() => removeAddress(idx)}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-rose-300 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-bad hover:underline"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Remover
@@ -140,7 +140,7 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
                   value={end.logradouro}
                   onChange={(e) => updateAddress(idx, 'logradouro', e.target.value)}
                   placeholder="Logradouro (Rua, Av...)"
-                  className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line-2 bg-surface px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -149,7 +149,7 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
                   value={end.numero}
                   onChange={(e) => updateAddress(idx, 'numero', e.target.value)}
                   placeholder="Número"
-                  className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line-2 bg-surface px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -158,7 +158,7 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
                   value={end.bairro}
                   onChange={(e) => updateAddress(idx, 'bairro', e.target.value)}
                   placeholder="Bairro"
-                  className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line-2 bg-surface px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -167,7 +167,7 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
                   value={end.complemento ?? ''}
                   onChange={(e) => updateAddress(idx, 'complemento', e.target.value)}
                   placeholder="Complemento (opcional)"
-                  className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line-2 bg-surface px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -176,7 +176,7 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
                   value={end.cidade}
                   onChange={(e) => updateAddress(idx, 'cidade', e.target.value)}
                   placeholder="Cidade"
-                  className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line-2 bg-surface px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -186,7 +186,7 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
                   value={end.estado}
                   onChange={(e) => updateAddress(idx, 'estado', e.target.value)}
                   placeholder="UF"
-                  className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm uppercase focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line-2 bg-surface px-3 py-1.5 text-sm uppercase focus:border-emerald-500 focus:outline-none"
                 />
               </div>
               <div>
@@ -195,7 +195,7 @@ export const ContactFieldsEditor: React.FC<ContactFieldsEditorProps> = ({
                   value={end.cep}
                   onChange={(e) => updateAddress(idx, 'cep', e.target.value)}
                   placeholder="CEP (8 dígitos)"
-                  className="w-full rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-line-2 bg-surface px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             </div>

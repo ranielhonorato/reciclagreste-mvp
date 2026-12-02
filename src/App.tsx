@@ -9,6 +9,7 @@ import { ClientsPage } from './pages/ClientsPage';
 import { EmployeesPage } from './pages/EmployeesPage';
 import { RolesPage } from './pages/RolesPage';
 import { ServiceOrdersPage } from './pages/ServiceOrdersPage';
+import { DriverPage } from './pages/DriverPage';
 import { PermissionsPage } from './pages/PermissionsPage';
 
 const HomeRedirect: React.FC = () => {
@@ -41,6 +42,14 @@ const AppRoutes: React.FC = () => {
           element={
             <PermissionGuard screen="ORDENS_SERVICO">
               <ServiceOrdersPage />
+            </PermissionGuard>
+          }
+        />
+        <Route
+          path="/motorista"
+          element={
+            <PermissionGuard screen="MOTORISTA">
+              <DriverPage />
             </PermissionGuard>
           }
         />
@@ -80,8 +89,8 @@ const AppRoutes: React.FC = () => {
           path="/acesso-restrito"
           element={
             <div className="eco-card p-10 text-center">
-              <h2 className="text-lg font-bold text-white">Nenhuma tela liberada para este cargo</h2>
-              <p className="mt-2 text-sm text-emerald-200/80">
+              <h2 className="text-lg font-bold text-ink">Nenhuma tela liberada para este cargo</h2>
+              <p className="mt-2 text-sm text-ink-3">
                 Solicite ao Administrador a liberação de módulos na matriz de Permissões dos Cargos.
               </p>
             </div>

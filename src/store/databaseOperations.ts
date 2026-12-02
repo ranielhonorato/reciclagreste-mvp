@@ -308,11 +308,22 @@ export function setScreenPermissionMode(
   });
 }
 
+/** Liga/desliga a ocultação de valores (R$) nas Ordens de Serviço para o cargo. */
+export function setOsValuesHidden(
+  db: ReciclAgresteDatabase,
+  idCargo: number,
+  hidden: boolean
+): ReciclAgresteDatabase {
+  return updateCargoPermission(db, idCargo, 'ORDENS_SERVICO', { ocultarValores: hidden });
+}
+
 export function updateCargoPermission(
   db: ReciclAgresteDatabase,
   idCargo: number,
   codigoTela: ScreenKey,
-  patch: Partial<Pick<CargoPermissao, 'podeVisualizar' | 'podeCriar' | 'podeEditar' | 'podeExcluir'>>
+  patch: Partial<
+    Pick<CargoPermissao, 'podeVisualizar' | 'podeCriar' | 'podeEditar' | 'podeExcluir' | 'ocultarValores'>
+  >
 ): ReciclAgresteDatabase {
   const cargo = db.cargos.find((c) => c.idCargo === idCargo);
   if (!cargo) throw new Error('Cargo não encontrado.');
@@ -362,6 +373,7 @@ export function updateCargoPermission(
         podeCriar: vis ? (patch.podeCriar ?? false) : false,
         podeEditar: vis ? (patch.podeEditar ?? false) : false,
         podeExcluir: vis ? (patch.podeExcluir ?? false) : false,
+        ocultarValores: patch.ocultarValores ?? false,
       },
     ],
   };
@@ -978,6 +990,7 @@ export function updateServiceOrder(
             ...os,
             tipo: payload.tipo,
             status: payload.status,
+            ...applyExecutionTimes(os, payload.status),
             data_conclusao: finished ? os.data_conclusao ?? todayISO() : null,
             Funcionario_idFuncionario: payload.Funcionario_idFuncionario,
             Cliente_Usuario_idUsuario: payload.Cliente_Usuario_idUsuario,
@@ -995,6 +1008,29 @@ export function updateServiceOrder(
         : os
     ),
   };
+}
+
+function nowISO(): string {
+  return new Date().toISOString();
+}
+
+/** Mantém inicio_execucao / fim_execucao coerentes com o status da OS. */
+function applyExecutionTimes(os: OrdemServico, nextStatus: StatusOs) {
+  const inicio = os.inicio_execucao ?? null;
+  if (nextStatus === 'ABERTA') return { inicio_execucao: null, fim_execucao: null };
+  if (nextStatus === 'EM_ANDAMENTO') return { inicio_execucao: inicio ?? nowISO(), fim_execucao: null };
+  if (nextStatus === 'CONCLUIDA') {
+    return { inicio_execucao: inicio, fim_execucao: os.fim_execucao ?? nowISO() };
+  }
+  return { inicio_execucao: inicio, fim_execucao: null };
+}
+
+/** Motorista inicia a coleta/entrega: ABERTA -> EM_ANDAMENTO registrando data e hora. */
+export function startServiceOrder(db: ReciclAgresteDatabase, id_os: number): ReciclAgresteDatabase {
+  const os = db.ordensServico.find((o) => o.id_os === id_os);
+  if (!os) throw new Error('Ordem de Serviço não encontrada.');
+  if (os.status !== 'ABERTA') throw new Error('Somente ordens abertas podem ser iniciadas.');
+  return transitionServiceOrderStatus(db, id_os, 'EM_ANDAMENTO');
 }
 
 export function transitionServiceOrderStatus(
@@ -1034,6 +1070,7 @@ export function transitionServiceOrderStatus(
         ? {
             ...o,
             status: nextStatus,
+            ...applyExecutionTimes(o, nextStatus),
             data_conclusao: finished ? todayISO() : null,
             motivo_cancelamento:
               nextStatus === 'CANCELADA' ? (motivoCancelamento ?? o.motivo_cancelamento) : '',

@@ -38,15 +38,15 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         className={`flex max-h-[90vh] w-full flex-col overflow-hidden eco-modal ${maxWidthClass}`}
       >
-        <div className="flex items-start justify-between border-b border-white/10 px-6 py-4">
+        <div className="flex items-start justify-between border-b border-line px-6 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-white">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-sm text-emerald-200/80">{subtitle}</p>}
+            <h2 className="text-lg font-semibold text-ink">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-sm text-ink-3">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-emerald-200/60 transition hover:bg-white/5 hover:text-emerald-100/85"
+            className="rounded-lg p-1.5 text-ink-4 transition hover:bg-surface hover:text-ink-2"
             aria-label="Fechar"
           >
             <X className="h-5 w-5" />

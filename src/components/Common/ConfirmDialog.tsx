@@ -24,12 +24,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   return (
     <Modal open={open} title={title} onClose={onCancel} maxWidthClass="max-w-md">
       <div className="space-y-4">
-        <div className="flex items-start gap-3 rounded-xl bg-amber-300/10 p-3.5 text-amber-200">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-300" />
+        <div className="flex items-start gap-3 rounded-xl bg-warn/10 p-3.5 text-warn">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warn" />
           <p className="text-sm leading-relaxed">{message}</p>
         </div>
         {error && (
-          <div className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-300">
+          <div className="rounded-xl border border-bad/30 bg-bad/10 px-3.5 py-2.5 text-sm text-bad">
             {error}
           </div>
         )}
@@ -37,7 +37,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-emerald-50 hover:bg-white/5"
+            className="rounded-lg border border-line-2 px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
           >
             Cancelar
           </button>

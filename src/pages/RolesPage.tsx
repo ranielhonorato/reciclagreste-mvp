@@ -96,8 +96,8 @@ export const RolesPage: React.FC = () => {
 
       <div className="nature-header flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Controle de Cargos</h1>
-          <p className="text-sm text-emerald-100/85">
+          <h1 className="text-2xl font-bold text-ink">Controle de Cargos</h1>
+          <p className="text-sm text-ink-2">
             Defina os cargos organizacionais, salários base e acesse diretamente a matriz de permissões.
           </p>
         </div>
@@ -122,7 +122,7 @@ export const RolesPage: React.FC = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar cargo por ID, nome ou atribuições..."
-            className="w-full rounded-xl border border-white/15 py-2 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none"
+            className="w-full rounded-xl border border-line-2 py-2 pl-9 pr-3 text-sm focus:border-emerald-500 focus:outline-none"
           />
         </div>
       </div>
@@ -130,7 +130,7 @@ export const RolesPage: React.FC = () => {
       {/* Cards Grid */}
       <div className="grid gap-4 md:grid-cols-2">
         {filteredCargos.length === 0 ? (
-          <div className="col-span-full eco-card p-10 text-center text-sm text-emerald-200/80">
+          <div className="col-span-full eco-card p-10 text-center text-sm text-ink-3">
             Nenhum cargo encontrado.
           </div>
         ) : (
@@ -149,15 +149,15 @@ export const RolesPage: React.FC = () => {
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-emerald-300">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-ok">
                         <Briefcase className="h-5 w-5" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs text-emerald-200/60">#{cargo.idCargo}</span>
-                          <h3 className="text-base font-bold text-white">{cargo.nomeCargo}</h3>
+                          <span className="font-mono text-xs text-ink-4">#{cargo.idCargo}</span>
+                          <h3 className="text-base font-bold text-ink">{cargo.nomeCargo}</h3>
                         </div>
-                        <div className="text-sm font-semibold text-emerald-300 tabular-nums">
+                        <div className="text-sm font-semibold text-ok tabular-nums">
                           Salário base: {formatCurrency(cargo.valorSalario)}
                         </div>
                       </div>
@@ -167,7 +167,7 @@ export const RolesPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setDetailCargo(cargo)}
-                        className="rounded-lg p-2 text-emerald-200/80 hover:bg-white/5 hover:text-emerald-300"
+                        className="rounded-lg p-2 text-ink-3 hover:bg-surface hover:text-ok"
                         title="Ver detalhes"
                       >
                         <Eye className="h-4 w-4" />
@@ -176,7 +176,7 @@ export const RolesPage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openEdit(cargo)}
-                          className="rounded-lg p-2 text-emerald-200/80 hover:bg-white/5 hover:text-white"
+                          className="rounded-lg p-2 text-ink-3 hover:bg-surface hover:text-ink"
                           title="Editar cargo"
                         >
                           <Edit3 className="h-4 w-4" />
@@ -189,7 +189,7 @@ export const RolesPage: React.FC = () => {
                             setDeleteError(null);
                             setDeleteTarget(cargo);
                           }}
-                          className="rounded-lg p-2 text-emerald-200/80 hover:bg-rose-400/10 hover:text-rose-300"
+                          className="rounded-lg p-2 text-ink-3 hover:bg-bad/10 hover:text-bad"
                           title="Excluir cargo"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -198,14 +198,14 @@ export const RolesPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <p className="mt-3 text-sm leading-relaxed text-emerald-100/85">{cargo.descricao}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-2">{cargo.descricao}</p>
                 </div>
 
                 <div
-                  className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3.5 text-xs"
+                  className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3.5 text-xs"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center gap-3 text-emerald-100/85">
+                  <div className="flex items-center gap-3 text-ink-2">
                     <span className="inline-flex items-center gap-1">
                       <Users className="h-3.5 w-3.5 text-emerald-600/70" />
                       {empCount} funcionário(s)
@@ -220,7 +220,7 @@ export const RolesPage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => navigate(`/permissoes?cargo=${cargo.idCargo}`)}
-                      className="font-semibold text-emerald-300 hover:underline"
+                      className="font-semibold text-ok hover:underline"
                     >
                       Configurar Permissões →
                     </button>
@@ -242,32 +242,32 @@ export const RolesPage: React.FC = () => {
       >
         {detailCargo && (
           <div className="space-y-4 text-sm">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-              <div className="text-xs text-emerald-200/80">Salário Base</div>
-              <div className="text-lg font-bold text-emerald-200 tabular-nums">
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <div className="text-xs text-ink-3">Salário Base</div>
+              <div className="text-lg font-bold text-ok tabular-nums">
                 {formatCurrency(detailCargo.valorSalario)}
               </div>
-              <div className="mt-3 text-xs text-emerald-200/80">Descrição e Atribuições</div>
-              <p className="mt-1 text-emerald-50">{detailCargo.descricao}</p>
+              <div className="mt-3 text-xs text-ink-3">Descrição e Atribuições</div>
+              <p className="mt-1 text-ink">{detailCargo.descricao}</p>
             </div>
             <div>
-              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-emerald-200/80">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-3">
                 Funcionários com este Cargo
               </h4>
               <div className="space-y-1.5">
                 {db.funcionarios.filter((f) => f.Cargo_idCargo === detailCargo.idCargo).length ===
                 0 ? (
-                  <p className="text-xs text-emerald-200/60">Nenhum funcionário vinculado.</p>
+                  <p className="text-xs text-ink-4">Nenhum funcionário vinculado.</p>
                 ) : (
                   db.funcionarios
                     .filter((f) => f.Cargo_idCargo === detailCargo.idCargo)
                     .map((f) => (
                       <div
                         key={f.idFuncionario}
-                        className="flex items-center justify-between rounded-lg border border-white/15 px-3 py-2 text-xs"
+                        className="flex items-center justify-between rounded-lg border border-line-2 px-3 py-2 text-xs"
                       >
-                        <span className="font-semibold text-emerald-50">{f.nomeCompleto}</span>
-                        <span className="font-mono text-emerald-200/80">{f.matricula}</span>
+                        <span className="font-semibold text-ink">{f.nomeCompleto}</span>
+                        <span className="font-mono text-ink-3">{f.matricula}</span>
                       </div>
                     ))
                 )}
@@ -286,7 +286,7 @@ export const RolesPage: React.FC = () => {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-emerald-50">
+            <label className="mb-1 block text-xs font-medium text-ink">
               Nome do Cargo *
             </label>
             <input
@@ -295,12 +295,12 @@ export const RolesPage: React.FC = () => {
               value={nomeCargo}
               onChange={(e) => setNomeCargo(e.target.value)}
               placeholder="Ex.: Supervisor de Logística"
-              className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-emerald-50">
+            <label className="mb-1 block text-xs font-medium text-ink">
               Valor Salário Base (R$) *
             </label>
             <input
@@ -310,12 +310,12 @@ export const RolesPage: React.FC = () => {
               required
               value={valorSalario}
               onChange={(e) => setValorSalario(e.target.value)}
-              className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-emerald-50">
+            <label className="mb-1 block text-xs font-medium text-ink">
               Descrição / Atribuições *
             </label>
             <textarea
@@ -324,12 +324,12 @@ export const RolesPage: React.FC = () => {
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Descreva as responsabilidades deste cargo..."
-              className="w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-line-2 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
           {formError && (
-            <div className="rounded-xl border border-rose-400/30 bg-rose-400/10 px-3.5 py-2.5 text-sm text-rose-300">
+            <div className="rounded-xl border border-bad/30 bg-bad/10 px-3.5 py-2.5 text-sm text-bad">
               {formError}
             </div>
           )}
@@ -338,7 +338,7 @@ export const RolesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-emerald-50 hover:bg-white/5"
+              className="rounded-lg border border-line-2 px-4 py-2 text-sm font-medium text-ink hover:bg-surface"
             >
               Cancelar
             </button>

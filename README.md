@@ -8,7 +8,7 @@ MVP web de um sistema de gestão para empresa de reciclagem, com visual inspirad
 
 ## O que o sistema faz
 
-São sete telas, todas com controle de acesso por cargo:
+São oito telas, todas com controle de acesso por cargo, em modo escuro ou claro (botão no canto superior direito; a escolha fica salva no navegador):
 
 | Tela | Resumo |
 |---|---|
@@ -17,7 +17,8 @@ São sete telas, todas com controle de acesso por cargo:
 | Funcionários | Cadastro, cargo, contatos e vínculo ou reatribuição de Ordens de Serviço |
 | Cargos | Salário base, descrição e atalho para as permissões |
 | Ordens de Serviço | Kanban e lista de coletas, locação de caçamba (somente PJ), recebimento e venda, com estoque de materiais |
-| Permissões | Cada tela por cargo em três níveis: Bloqueado, Apenas Visualizar ou Gerenciar (criar, editar, excluir) |
+| Permissões | Cada tela por cargo em três níveis: Bloqueado, Apenas Visualizar ou Gerenciar (criar, editar, excluir), mais a opção de ocultar os valores (R$) das Ordens de Serviço |
+| Área do Motorista | Coletas e locações atribuídas ao motorista, links para o Google Maps, botão para iniciar e finalizar com registro de data e hora, e relatório de ordens concluídas com o tempo de cada uma |
 | Dashboard financeiro | Receita, valor em estoque, custo de itens perdidos, resultado operacional, itens mais e menos vendidos, impacto ambiental e filtros por período, material e tipo de OS |
 
 <p>
@@ -27,6 +28,8 @@ São sete telas, todas com controle de acesso por cargo:
 <p>
   <img src="docs/screenshots/clientes.jpg" width="49%" alt="Controle de clientes" />
   <img src="docs/screenshots/perm.jpg" width="49%" alt="Permissões dos cargos" />
+  <img src="docs/screenshots/motorista.jpg" width="49%" alt="Área do Motorista (modo escuro)" />
+  <img src="docs/screenshots/motorista_claro.jpg" width="49%" alt="Área do Motorista (modo claro)" />
 </p>
 
 ## Como funciona por dentro
@@ -45,6 +48,7 @@ Senha de todos os usuários de demonstração: `123`
 | Administrador | `admin@reciclagreste.com.br` |
 | Operador de Coleta | `operador@reciclagreste.com.br` |
 | Analista Financeiro | `financeiro@reciclagreste.com.br` |
+| Motorista | `motorista@reciclagreste.com.br` (o cargo Motorista não vê valores das OS) |
 
 Na tela de login há também botões de acesso rápido para cada perfil.
 

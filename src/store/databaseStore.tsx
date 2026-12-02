@@ -22,6 +22,8 @@ interface DatabaseContextValue {
   canAccess: (screen: ScreenKey) => boolean;
   canAction: (screen: ScreenKey, action: 'podeCriar' | 'podeEditar' | 'podeExcluir') => boolean;
   isViewOnly: (screen: ScreenKey) => boolean;
+  /** true quando o cargo efetivo não pode ver valores (R$) das Ordens de Serviço */
+  hideOsValues: boolean;
   firstAllowedPath: string;
   login: (email: string, senha: string) => AuthSession;
   register: (input: { nomeCompleto: string; cpf: string; email: string; senha: string }) => AuthSession;
@@ -35,7 +37,9 @@ interface DatabaseContextValue {
   updatePermission: (
     idCargo: number,
     codigoTela: ScreenKey,
-    patch: Partial<Pick<CargoPermissao, 'podeVisualizar' | 'podeCriar' | 'podeEditar' | 'podeExcluir'>>
+    patch: Partial<
+      Pick<CargoPermissao, 'podeVisualizar' | 'podeCriar' | 'podeEditar' | 'podeExcluir' | 'ocultarValores'>
+    >
   ) => void;
   setPermissionMode: (
     idCargo: number,
@@ -51,6 +55,7 @@ interface DatabaseContextValue {
   assignOsToEmployee: (idOs: number, idFuncionario: number) => void;
   createServiceOrder: (payload: ops.OrdemServicoPayload) => void;
   updateServiceOrder: (idOs: number, payload: ops.OrdemServicoPayload) => void;
+  startServiceOrder: (idOs: number) => void;
   transitionServiceOrderStatus: (idOs: number, nextStatus: StatusOs, motivo?: string) => void;
   deleteServiceOrder: (idOs: number) => void;
   upsertMaterial: (input: ops.MaterialItemInput) => void;
@@ -59,13 +64,32 @@ interface DatabaseContextValue {
 
 const DatabaseContext = createContext<DatabaseContextValue | null>(null);
 
+/** Bancos salvos por versões anteriores: garante permissões da nova tela Motorista. */
+function migrateDb(db: ReciclAgresteDatabase): ReciclAgresteDatabase {
+  if (db.permissoes.some((p) => p.codigoTela === 'MOTORISTA')) return db;
+  let nextId = Math.max(0, ...db.permissoes.map((p) => p.idPermissao)) + 1;
+  const extra = db.cargos.map((c) => {
+    const admin = c.nomeCargo.toLowerCase() === 'administrador';
+    return {
+      idPermissao: nextId++,
+      Cargo_idCargo: c.idCargo,
+      codigoTela: 'MOTORISTA' as ScreenKey,
+      podeVisualizar: admin,
+      podeCriar: admin,
+      podeEditar: admin,
+      podeExcluir: admin,
+    };
+  });
+  return { ...db, permissoes: [...db.permissoes, ...extra] };
+}
+
 function loadInitialDb(): ReciclAgresteDatabase {
   try {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as ReciclAgresteDatabase;
       if (parsed && Array.isArray(parsed.cargos) && Array.isArray(parsed.ordensServico)) {
-        return parsed;
+        return migrateDb(parsed);
       }
     }
   } catch {
@@ -155,6 +179,8 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [permissions]
   );
 
+  const hideOsValues = Boolean(permissions.ORDENS_SERVICO?.ocultarValores);
+
   const firstAllowedPath = useMemo(() => {
     const allowed = SCREEN_DEFINITIONS.find((s) => permissions[s.key]?.podeVisualizar);
     return allowed?.path ?? '/acesso-restrito';
@@ -205,6 +231,7 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     canAccess,
     canAction,
     isViewOnly,
+    hideOsValues,
     firstAllowedPath,
     login,
     register,
@@ -228,6 +255,7 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     assignOsToEmployee: (osId, fid) => setDb((prev) => ops.assignOsToEmployee(prev, osId, fid)),
     createServiceOrder: (p) => setDb((prev) => ops.createServiceOrder(prev, p)),
     updateServiceOrder: (osId, p) => setDb((prev) => ops.updateServiceOrder(prev, osId, p)),
+    startServiceOrder: (osId) => setDb((prev) => ops.startServiceOrder(prev, osId)),
     transitionServiceOrderStatus: (osId, st, motivo) =>
       setDb((prev) => ops.transitionServiceOrderStatus(prev, osId, st, motivo)),
     deleteServiceOrder: (osId) => setDb((prev) => ops.deleteServiceOrder(prev, osId)),

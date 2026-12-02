@@ -21,11 +21,11 @@ export const PermissionGuard: React.FC<PermissionGuardProps> = ({ screen, childr
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6">
         <div className="max-w-md eco-card p-8 text-center">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-rose-400/10 text-rose-300">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-bad/10 text-bad">
             <Lock className="h-6 w-6" />
           </div>
-          <h2 className="text-lg font-semibold text-white">Acesso não liberado para este cargo</h2>
-          <p className="mt-2 text-sm text-emerald-100/85">
+          <h2 className="text-lg font-semibold text-ink">Acesso não liberado para este cargo</h2>
+          <p className="mt-2 text-sm text-ink-2">
             A tela <strong>{def?.label ?? screen}</strong> não está habilitada nas permissões do
             cargo atual. Solicite liberação ao Administrador na tela de Permissões dos Cargos.
           </p>
