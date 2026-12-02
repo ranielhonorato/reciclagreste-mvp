@@ -208,4 +208,22 @@ describe('Motor de Métricas Financeiras (Dashboard)', () => {
     const back = ops.setOsValuesHidden(next, 1, false);
     expect(ops.getPermissionsForCargo(back, 1).ORDENS_SERVICO.ocultarValores).toBe(false);
   });
+  it('reabre OS concluída e trava OS finalizada contra qualquer alteração', () => {
+    const db = createInitialSeed();
+    // OS 112 já está concluída
+    const reopened = ops.reopenServiceOrder(db, 112);
+    const os = reopened.ordensServico.find((o) => o.id_os === 112)!;
+    expect(os.status).toBe('EM_ANDAMENTO');
+    expect(os.fim_execucao).toBeNull();
+    expect(os.data_conclusao).toBeNull();
+    expect(() => ops.reopenServiceOrder(reopened, 112)).toThrow();
+
+    expect(() => ops.finalizeServiceOrder(db, 107)).toThrow(); // aberta não finaliza
+    const locked = ops.finalizeServiceOrder(db, 112);
+    expect(locked.ordensServico.find((o) => o.id_os === 112)!.status).toBe('FINALIZADA');
+    expect(() => ops.reopenServiceOrder(locked, 112)).toThrow();
+    expect(() => ops.deleteServiceOrder(locked, 112)).toThrow();
+    expect(() => ops.transitionServiceOrderStatus(locked, 112, 'CANCELADA')).toThrow();
+    expect(() => ops.assignOsToEmployee(locked, 112, 1)).toThrow();
+  });
 });

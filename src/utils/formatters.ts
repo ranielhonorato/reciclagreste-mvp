@@ -66,6 +66,7 @@ export const STATUS_OS_LABELS: Record<StatusOs, string> = {
   ABERTA: 'Aberta',
   EM_ANDAMENTO: 'Em Andamento',
   CONCLUIDA: 'Concluída',
+  FINALIZADA: 'Finalizada',
   CANCELADA: 'Cancelada',
 };
 

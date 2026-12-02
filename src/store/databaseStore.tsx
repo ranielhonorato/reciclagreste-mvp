@@ -56,6 +56,8 @@ interface DatabaseContextValue {
   createServiceOrder: (payload: ops.OrdemServicoPayload) => void;
   updateServiceOrder: (idOs: number, payload: ops.OrdemServicoPayload) => void;
   startServiceOrder: (idOs: number) => void;
+  reopenServiceOrder: (idOs: number) => void;
+  finalizeServiceOrder: (idOs: number) => void;
   transitionServiceOrderStatus: (idOs: number, nextStatus: StatusOs, motivo?: string) => void;
   deleteServiceOrder: (idOs: number) => void;
   upsertMaterial: (input: ops.MaterialItemInput) => void;
@@ -255,6 +257,8 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     assignOsToEmployee: (osId, fid) => setDb((prev) => ops.assignOsToEmployee(prev, osId, fid)),
     createServiceOrder: (p) => setDb((prev) => ops.createServiceOrder(prev, p)),
     updateServiceOrder: (osId, p) => setDb((prev) => ops.updateServiceOrder(prev, osId, p)),
+    reopenServiceOrder: (osId) => setDb((prev) => ops.reopenServiceOrder(prev, osId)),
+    finalizeServiceOrder: (osId) => setDb((prev) => ops.finalizeServiceOrder(prev, osId)),
     startServiceOrder: (osId) => setDb((prev) => ops.startServiceOrder(prev, osId)),
     transitionServiceOrderStatus: (osId, st, motivo) =>
       setDb((prev) => ops.transitionServiceOrderStatus(prev, osId, st, motivo)),

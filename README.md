@@ -16,7 +16,7 @@ São oito telas, todas com controle de acesso por cargo, em modo escuro ou claro
 | Clientes | Pessoa Física e Jurídica, com vários endereços e telefones |
 | Funcionários | Cadastro, cargo, contatos e vínculo ou reatribuição de Ordens de Serviço |
 | Cargos | Salário base, descrição e atalho para as permissões |
-| Ordens de Serviço | Kanban e lista de coletas, locação de caçamba (somente PJ), recebimento e venda, com estoque de materiais |
+| Ordens de Serviço | Kanban e lista de coletas, locação de caçamba (somente PJ), recebimento e venda, com estoque de materiais. Uma OS concluída pode ser **reaberta** (para corrigir inconsistências) ou **finalizada**: vai para a coluna Finalizadas e fica travada, sem editar, reabrir ou excluir |
 | Permissões | Cada tela por cargo em três níveis: Bloqueado, Apenas Visualizar ou Gerenciar (criar, editar, excluir), mais a opção de ocultar os valores (R$) das Ordens de Serviço |
 | Área do Motorista | Coletas e locações atribuídas ao motorista, links para o Google Maps, botão para iniciar e finalizar com registro de data e hora, e relatório de ordens concluídas com o tempo de cada uma |
 | Dashboard financeiro | Receita, valor em estoque, custo de itens perdidos, resultado operacional, itens mais e menos vendidos, impacto ambiental e filtros por período, material e tipo de OS |

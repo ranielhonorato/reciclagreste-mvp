@@ -194,6 +194,7 @@ export const DashboardPage: React.FC = () => {
           >
             <option value="ALL">Todos Status de OS</option>
             <option value="CONCLUIDA">Concluída</option>
+            <option value="FINALIZADA">Finalizada</option>
             <option value="EM_ANDAMENTO">Em Andamento</option>
             <option value="ABERTA">Aberta</option>
             <option value="CANCELADA">Cancelada</option>

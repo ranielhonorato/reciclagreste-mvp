@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Lock,
+  RotateCcw,
   Ban,
   CheckCircle2,
   ClipboardList,
@@ -34,6 +36,7 @@ const STATUS_BADGE: Record<StatusOs, string> = {
   ABERTA: 'bg-info/10 text-info border-info/30',
   EM_ANDAMENTO: 'bg-warn/10 text-warn border-warn/30',
   CONCLUIDA: 'bg-surface text-ok border-line-2',
+  FINALIZADA: 'bg-ok/15 text-ok border-ok/40',
   CANCELADA: 'bg-bad/10 text-bad border-bad/30',
 };
 
@@ -49,6 +52,7 @@ const KANBAN_COLUMNS: { status: StatusOs; title: string; accent: string }[] = [
   { status: 'ABERTA', title: 'Solicitação Aberta', accent: 'border-t-sky-500' },
   { status: 'EM_ANDAMENTO', title: 'Em Execução / Coleta', accent: 'border-t-amber-500' },
   { status: 'CONCLUIDA', title: 'Concluída', accent: 'border-t-emerald-600' },
+  { status: 'FINALIZADA', title: 'Finalizada', accent: 'border-t-lime-500' },
   { status: 'CANCELADA', title: 'Cancelada', accent: 'border-t-rose-500' },
 ];
 
@@ -72,6 +76,8 @@ export const ServiceOrdersPage: React.FC = () => {
     upsertMaterial,
     deleteMaterial,
     hideOsValues,
+    reopenServiceOrder,
+    finalizeServiceOrder,
   } = useDatabase();
 
   // Cargos sem acesso a valores não definem preços: novos itens entram zerados.
@@ -101,6 +107,9 @@ export const ServiceOrdersPage: React.FC = () => {
   const [osMateriais, setOsMateriais] = useState<MaterialItemInput[]>([{ ...emptyMat }]);
   const [osError, setOsError] = useState<string | null>(null);
 
+  const [finalizeTarget, setFinalizeTarget] = useState<OrdemServico | null>(null);
+  const [reopenTarget, setReopenTarget] = useState<OrdemServico | null>(null);
+  const [lifecycleError, setLifecycleError] = useState<string | null>(null);
   const [cancelTarget, setCancelTarget] = useState<OrdemServico | null>(null);
   const [cancelReason, setCancelReason] = useState('');
 
@@ -463,7 +472,7 @@ export const ServiceOrdersPage: React.FC = () => {
 
       {/* KANBAN VIEW */}
       {viewMode === 'kanban' && (
-        <div className="grid gap-4 lg:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5">
           {KANBAN_COLUMNS.map((col) => {
             const colOrders = filteredOrders.filter((o) => o.status === col.status);
             return (
@@ -565,6 +574,35 @@ export const ServiceOrdersPage: React.FC = () => {
                                   <CheckCircle2 className="h-3 w-3" /> Concluir
                                 </button>
                               )}
+                              {canEdit && os.status === 'CONCLUIDA' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setLifecycleError(null);
+                                      setReopenTarget(os);
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-warn/10 px-2 py-1 text-xs font-semibold text-warn hover:bg-warn/15"
+                                  >
+                                    <RotateCcw className="h-3 w-3" /> Reabrir
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setLifecycleError(null);
+                                      setFinalizeTarget(os);
+                                    }}
+                                    className="inline-flex items-center gap-1 rounded-lg bg-ok/15 px-2 py-1 text-xs font-semibold text-ok hover:bg-ok/25"
+                                  >
+                                    <Lock className="h-3 w-3" /> Finalizar
+                                  </button>
+                                </>
+                              )}
+                              {os.status === 'FINALIZADA' && (
+                                <span className="inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold text-ink-3">
+                                  <Lock className="h-3 w-3" /> Travada
+                                </span>
+                              )}
                               {canEdit &&
                                 (os.status === 'ABERTA' || os.status === 'EM_ANDAMENTO') && (
                                   <button
@@ -590,7 +628,7 @@ export const ServiceOrdersPage: React.FC = () => {
                               >
                                 <Eye className="h-3.5 w-3.5" />
                               </button>
-                              {canEdit && (
+                              {canEdit && os.status !== 'FINALIZADA' && (
                                 <button
                                   type="button"
                                   onClick={() => openEditOs(os)}
@@ -600,7 +638,7 @@ export const ServiceOrdersPage: React.FC = () => {
                                   <Edit3 className="h-3.5 w-3.5" />
                                 </button>
                               )}
-                              {canDelete && (
+                              {canDelete && os.status !== 'FINALIZADA' && (
                                 <button
                                   type="button"
                                   onClick={() => setDeleteOsTarget(os)}
@@ -685,16 +723,48 @@ export const ServiceOrdersPage: React.FC = () => {
                           >
                             <Eye className="h-4 w-4" />
                           </button>
-                          {canEdit && (
+                          {canEdit && os.status === 'CONCLUIDA' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setLifecycleError(null);
+                                  setReopenTarget(os);
+                                }}
+                                className="rounded-lg p-2 text-ink-3 hover:bg-warn/10 hover:text-warn"
+                                title="Reabrir OS"
+                              >
+                                <RotateCcw className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setLifecycleError(null);
+                                  setFinalizeTarget(os);
+                                }}
+                                className="rounded-lg p-2 text-ink-3 hover:bg-ok/15 hover:text-ok"
+                                title="Finalizar OS"
+                              >
+                                <Lock className="h-4 w-4" />
+                              </button>
+                            </>
+                          )}
+                          {os.status === 'FINALIZADA' && (
+                            <span className="p-2 text-ink-4" title="Finalizada: sem alterações">
+                              <Lock className="h-4 w-4" />
+                            </span>
+                          )}
+                          {canEdit && os.status !== 'FINALIZADA' && (
                             <button
                               type="button"
                               onClick={() => openEditOs(os)}
                               className="rounded-lg p-2 text-ink-3 hover:bg-surface hover:text-ink"
+                              title="Editar OS"
                             >
                               <Edit3 className="h-4 w-4" />
                             </button>
                           )}
-                          {canDelete && (
+                          {canDelete && os.status !== 'FINALIZADA' && (
                             <button
                               type="button"
                               onClick={() => setDeleteOsTarget(os)}
@@ -936,7 +1006,7 @@ export const ServiceOrdersPage: React.FC = () => {
                 onChange={(e) => setOsStatus(e.target.value as StatusOs)}
                 className="w-full rounded-lg border border-line-2 bg-surface px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
               >
-                {(Object.keys(STATUS_OS_LABELS) as StatusOs[]).map((s) => (
+                {(Object.keys(STATUS_OS_LABELS) as StatusOs[]).filter((s) => s !== 'FINALIZADA').map((s) => (
                   <option key={s} value={s}>
                     {STATUS_OS_LABELS[s]}
                   </option>
@@ -1377,6 +1447,42 @@ export const ServiceOrdersPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      <ConfirmDialog
+        open={Boolean(reopenTarget)}
+        title={`Reabrir OS #${reopenTarget?.id_os ?? ''}`}
+        message="A ordem volta para Em Andamento (o horário de término é apagado) para que você corrija inconsistências. Depois, conclua e finalize novamente."
+        confirmLabel="Reabrir OS"
+        error={lifecycleError}
+        onCancel={() => setReopenTarget(null)}
+        onConfirm={() => {
+          if (!reopenTarget) return;
+          try {
+            reopenServiceOrder(reopenTarget.id_os);
+            setReopenTarget(null);
+          } catch (err) {
+            setLifecycleError(err instanceof Error ? err.message : 'Não foi possível reabrir a OS.');
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(finalizeTarget)}
+        title={`Finalizar OS #${finalizeTarget?.id_os ?? ''}`}
+        message="Ao finalizar, a ordem é movida para Finalizadas e não poderá mais ser editada, reaberta nem excluída. Esta ação não pode ser desfeita."
+        confirmLabel="Finalizar OS"
+        error={lifecycleError}
+        onCancel={() => setFinalizeTarget(null)}
+        onConfirm={() => {
+          if (!finalizeTarget) return;
+          try {
+            finalizeServiceOrder(finalizeTarget.id_os);
+            setFinalizeTarget(null);
+          } catch (err) {
+            setLifecycleError(err instanceof Error ? err.message : 'Não foi possível finalizar a OS.');
+          }
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteOsTarget)}

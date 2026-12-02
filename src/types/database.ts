@@ -22,7 +22,7 @@ export type TipoOs =
   | 'RECEBIMENTO_TERCEIRO'
   | 'VENDA_MATERIAL';
 
-export type StatusOs = 'ABERTA' | 'EM_ANDAMENTO' | 'CONCLUIDA' | 'CANCELADA';
+export type StatusOs = 'ABERTA' | 'EM_ANDAMENTO' | 'CONCLUIDA' | 'FINALIZADA' | 'CANCELADA';
 
 export interface Cargo {
   idCargo: number;

@@ -22,6 +22,7 @@ const STATUS_BADGE = {
   ABERTA: 'bg-info/10 text-info border-info/30',
   EM_ANDAMENTO: 'bg-warn/10 text-warn border-warn/30',
   CONCLUIDA: 'bg-ok/15 text-ok border-line-2',
+  FINALIZADA: 'bg-ok/15 text-ok border-line-2',
   CANCELADA: 'bg-bad/10 text-bad border-bad/30',
 } as const;
 
@@ -148,7 +149,7 @@ export const DriverPage: React.FC = () => {
     return db.ordensServico.filter(
       (o) =>
         o.Funcionario_idFuncionario === viewingId &&
-        o.status === 'CONCLUIDA' &&
+        (o.status === 'CONCLUIDA' || o.status === 'FINALIZADA') &&
         o.fim_execucao &&
         new Date(o.fim_execucao).getTime() >= start.getTime()
     ).length;
@@ -182,7 +183,7 @@ export const DriverPage: React.FC = () => {
     const limit =
       period === 'ALL' ? 0 : Date.now() - Number(period) * 24 * 60 * 60 * 1000;
     const rows = db.ordensServico
-      .filter((o) => o.status === 'CONCLUIDA' && durationMs(o) !== null)
+      .filter((o) => (o.status === 'CONCLUIDA' || o.status === 'FINALIZADA') && durationMs(o) !== null)
       .filter((o) => reportDriver === 'ALL' || o.Funcionario_idFuncionario === reportDriver)
       .filter((o) => new Date(o.fim_execucao as string).getTime() >= limit)
       .sort((a, b) => (b.fim_execucao as string).localeCompare(a.fim_execucao as string));

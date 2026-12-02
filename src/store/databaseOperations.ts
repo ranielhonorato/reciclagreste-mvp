@@ -790,6 +790,7 @@ export function assignOsToEmployee(
   if (!db.funcionarios.some((f) => f.idFuncionario === idFuncionario)) {
     throw new Error('Funcionário destino não encontrado.');
   }
+  assertNotFinalized(db.ordensServico.find((o) => o.id_os === idOs));
   return {
     ...db,
     ordensServico: db.ordensServico.map((os) =>
@@ -849,6 +850,7 @@ export function createServiceOrder(
   payload: OrdemServicoPayload
 ): ReciclAgresteDatabase {
   validateServiceOrderPayload(db, payload);
+  if (payload.status === 'FINALIZADA') throw new Error('Uma nova ordem não pode nascer finalizada.');
 
   const id_os = Math.max(100, ...db.ordensServico.map((o) => o.id_os)) + 1;
   let nextMatId = nextId(db.materiais, (m) => m.id_material);
@@ -928,6 +930,7 @@ export function updateServiceOrder(
 ): ReciclAgresteDatabase {
   const existing = db.ordensServico.find((o) => o.id_os === id_os);
   if (!existing) throw new Error('Ordem de Serviço não encontrada.');
+  assertNotFinalized(existing);
   validateServiceOrderPayload(db, payload);
 
   let nextMatId = nextId(db.materiais, (m) => m.id_material);
@@ -979,6 +982,9 @@ export function updateServiceOrder(
   }
 
   const finished = payload.status === 'CONCLUIDA' || payload.status === 'CANCELADA';
+  if (payload.status === 'FINALIZADA') {
+    throw new Error('Use a ação Finalizar para travar a ordem.');
+  }
 
   return {
     ...db,
@@ -1010,6 +1016,12 @@ export function updateServiceOrder(
   };
 }
 
+const LOCKED_MSG = 'Ordem finalizada: não permite mais alterações.';
+
+function assertNotFinalized(os: OrdemServico | undefined) {
+  if (os?.status === 'FINALIZADA') throw new Error(LOCKED_MSG);
+}
+
 function nowISO(): string {
   return new Date().toISOString();
 }
@@ -1020,6 +1032,9 @@ function applyExecutionTimes(os: OrdemServico, nextStatus: StatusOs) {
   if (nextStatus === 'ABERTA') return { inicio_execucao: null, fim_execucao: null };
   if (nextStatus === 'EM_ANDAMENTO') return { inicio_execucao: inicio ?? nowISO(), fim_execucao: null };
   if (nextStatus === 'CONCLUIDA') {
+    return { inicio_execucao: inicio, fim_execucao: os.fim_execucao ?? nowISO() };
+  }
+  if (nextStatus === 'FINALIZADA') {
     return { inicio_execucao: inicio, fim_execucao: os.fim_execucao ?? nowISO() };
   }
   return { inicio_execucao: inicio, fim_execucao: null };
@@ -1033,6 +1048,20 @@ export function startServiceOrder(db: ReciclAgresteDatabase, id_os: number): Rec
   return transitionServiceOrderStatus(db, id_os, 'EM_ANDAMENTO');
 }
 
+/** Reabre uma OS concluída (ex.: inconsistência) devolvendo-a para Em Andamento. */
+export function reopenServiceOrder(db: ReciclAgresteDatabase, id_os: number): ReciclAgresteDatabase {
+  const os = db.ordensServico.find((o) => o.id_os === id_os);
+  if (!os) throw new Error('Ordem de Serviço não encontrada.');
+  assertNotFinalized(os);
+  if (os.status !== 'CONCLUIDA') throw new Error('Somente ordens concluídas podem ser reabertas.');
+  return transitionServiceOrderStatus(db, id_os, 'EM_ANDAMENTO');
+}
+
+/** Finaliza uma OS concluída: trava definitivamente a ordem para qualquer alteração. */
+export function finalizeServiceOrder(db: ReciclAgresteDatabase, id_os: number): ReciclAgresteDatabase {
+  return transitionServiceOrderStatus(db, id_os, 'FINALIZADA');
+}
+
 export function transitionServiceOrderStatus(
   db: ReciclAgresteDatabase,
   id_os: number,
@@ -1041,6 +1070,10 @@ export function transitionServiceOrderStatus(
 ): ReciclAgresteDatabase {
   const os = db.ordensServico.find((o) => o.id_os === id_os);
   if (!os) throw new Error('Ordem de Serviço não encontrada.');
+  assertNotFinalized(os);
+  if (nextStatus === 'FINALIZADA' && os.status !== 'CONCLUIDA') {
+    throw new Error('Só é possível finalizar uma ordem já concluída.');
+  }
 
   const linkedMatIds = new Set(
     db.ordemServicoMateriais
@@ -1060,7 +1093,8 @@ export function transitionServiceOrderStatus(
     return m;
   });
 
-  const finished = nextStatus === 'CONCLUIDA' || nextStatus === 'CANCELADA';
+  const finished =
+    nextStatus === 'CONCLUIDA' || nextStatus === 'FINALIZADA' || nextStatus === 'CANCELADA';
 
   return {
     ...db,
@@ -1071,7 +1105,7 @@ export function transitionServiceOrderStatus(
             ...o,
             status: nextStatus,
             ...applyExecutionTimes(o, nextStatus),
-            data_conclusao: finished ? todayISO() : null,
+            data_conclusao: finished ? (nextStatus === 'FINALIZADA' ? o.data_conclusao ?? todayISO() : todayISO()) : null,
             motivo_cancelamento:
               nextStatus === 'CANCELADA' ? (motivoCancelamento ?? o.motivo_cancelamento) : '',
           }
@@ -1081,6 +1115,7 @@ export function transitionServiceOrderStatus(
 }
 
 export function deleteServiceOrder(db: ReciclAgresteDatabase, id_os: number): ReciclAgresteDatabase {
+  assertNotFinalized(db.ordensServico.find((o) => o.id_os === id_os));
   return {
     ...db,
     ordensServico: db.ordensServico.filter((o) => o.id_os !== id_os),
