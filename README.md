@@ -4,11 +4,11 @@ MVP web de um sistema de gestão para empresa de reciclagem, com visual inspirad
 
 **Demonstração online:** https://ranielhonorato.github.io/reciclagreste-mvp/
 
-![Dashboard financeiro](docs/screenshots/dash.jpg)
+![Dashboard financeiro no modo escuro](docs/screenshots/dash.jpg)
 
 ## O que o sistema faz
 
-São oito telas, todas com controle de acesso por cargo, em modo escuro ou claro (botão no canto superior direito; a escolha fica salva no navegador):
+São oito telas, todas com controle de acesso por cargo e com tema **escuro ou claro** (a escolha fica salva no navegador):
 
 | Tela | Resumo |
 |---|---|
@@ -16,20 +16,41 @@ São oito telas, todas com controle de acesso por cargo, em modo escuro ou claro
 | Clientes | Pessoa Física e Jurídica, com vários endereços e telefones |
 | Funcionários | Cadastro, cargo, contatos e vínculo ou reatribuição de Ordens de Serviço |
 | Cargos | Salário base, descrição e atalho para as permissões |
-| Ordens de Serviço | Kanban e lista de coletas, locação de caçamba (somente PJ), recebimento e venda, com estoque de materiais. Uma OS concluída pode ser **reaberta** (para corrigir inconsistências) ou **finalizada**: vai para a coluna Finalizadas e fica travada, sem editar, reabrir ou excluir |
+| Ordens de Serviço | Kanban e lista de coletas, locação de caçamba (somente PJ), recebimento e venda, com estoque de materiais. Veja o ciclo de vida abaixo |
 | Permissões | Cada tela por cargo em três níveis: Bloqueado, Apenas Visualizar ou Gerenciar (criar, editar, excluir), mais a opção de ocultar os valores (R$) das Ordens de Serviço |
-| Área do Motorista | Coletas e locações atribuídas ao motorista, links para o Google Maps, botão para iniciar e finalizar com registro de data e hora, e relatório de ordens concluídas com o tempo de cada uma |
+| Área do Motorista | Lista das coletas e locações de caçamba abertas do motorista, com telefone do cliente, links "Abrir no Maps" e "Traçar rota", botões para iniciar e finalizar (registram data e hora) e relatório de tempos por motorista e por ordem |
 | Dashboard financeiro | Receita, valor em estoque, custo de itens perdidos, resultado operacional, itens mais e menos vendidos, impacto ambiental e filtros por período, material e tipo de OS |
 
+### Ciclo de vida da Ordem de Serviço
+
+`Aberta` → `Em Andamento` → `Concluída` → `Finalizada` (ou `Cancelada` enquanto aberta ou em andamento).
+
+- **Iniciar** (pelo Kanban ou pela Área do Motorista) registra a data e hora de início.
+- **Concluir** registra o término. O tempo total é o intervalo entre início e término.
+- **Reabrir** (somente OS concluída) devolve a ordem para Em Andamento e apaga o horário de término, para corrigir inconsistências.
+- **Finalizar** (somente OS concluída) move a ordem para a coluna Finalizadas e a **trava**: não pode mais ser editada, reaberta, cancelada, reatribuída nem excluída. A ação é irreversível.
+
+### Permissões e valores das OS
+
+Cada cargo tem, por tela, o nível Bloqueado, Apenas Visualizar ou Gerenciar. Na linha de Ordens de Serviço há ainda a opção **Ocultar valores (R$) das OS**, que esconde custos, preços e valores estimados do cargo (o cargo Motorista já vem assim no demo).
+
+## Galeria
+
+**Modo escuro** (padrão) e **modo claro**, alternados pelo botão no canto superior direito:
+
 <p>
-  <img src="docs/screenshots/login.jpg" width="49%" alt="Tela de login" />
-  <img src="docs/screenshots/os_kanban.jpg" width="49%" alt="Fluxo Kanban de ordens de serviço" />
-</p>
-<p>
-  <img src="docs/screenshots/clientes.jpg" width="49%" alt="Controle de clientes" />
+  <img src="docs/screenshots/login.jpg" width="49%" alt="Login no modo escuro" />
+  <img src="docs/screenshots/login_claro.jpg" width="49%" alt="Login no modo claro" />
+  <img src="docs/screenshots/dash.jpg" width="49%" alt="Dashboard no modo escuro" />
+  <img src="docs/screenshots/dash_claro.jpg" width="49%" alt="Dashboard no modo claro" />
+  <img src="docs/screenshots/os_kanban.jpg" width="49%" alt="Kanban de ordens de serviço (escuro)" />
+  <img src="docs/screenshots/os_kanban_claro.jpg" width="49%" alt="Kanban de ordens de serviço (claro)" />
+  <img src="docs/screenshots/motorista.jpg" width="49%" alt="Área do Motorista (escuro)" />
+  <img src="docs/screenshots/motorista_claro.jpg" width="49%" alt="Área do Motorista (claro)" />
+  <img src="docs/screenshots/motorista_relatorio.jpg" width="49%" alt="Relatório de tempos dos motoristas" />
   <img src="docs/screenshots/perm.jpg" width="49%" alt="Permissões dos cargos" />
-  <img src="docs/screenshots/motorista.jpg" width="49%" alt="Área do Motorista (modo escuro)" />
-  <img src="docs/screenshots/motorista_claro.jpg" width="49%" alt="Área do Motorista (modo claro)" />
+  <img src="docs/screenshots/clientes.jpg" width="49%" alt="Controle de clientes" />
+  <img src="docs/screenshots/cargos.jpg" width="49%" alt="Cargos" />
 </p>
 
 ## Como funciona por dentro
@@ -48,13 +69,13 @@ Senha de todos os usuários de demonstração: `123`
 | Administrador | `admin@reciclagreste.com.br` |
 | Operador de Coleta | `operador@reciclagreste.com.br` |
 | Analista Financeiro | `financeiro@reciclagreste.com.br` |
-| Motorista | `motorista@reciclagreste.com.br` (o cargo Motorista não vê valores das OS) |
+| Motorista | `motorista@reciclagreste.com.br` ou `motorista2@reciclagreste.com.br` |
 
-Na tela de login há também botões de acesso rápido para cada perfil.
+Na tela de login há também botões de acesso rápido. Quem já abriu o app antes pode precisar clicar em **Restaurar Dados Demo** para receber o cargo, os usuários e as ordens de exemplo do Motorista.
 
 ## Tecnologias
 
-React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide e Vitest.
+React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide e Vitest (11 testes). Fontes Fraunces e Figtree, via Google Fonts.
 
 ## Rodando localmente
 
@@ -69,7 +90,7 @@ npm run build    # build de produção em dist/
 
 ## Banco de dados
 
-`database/schema_reciclagreste.sql` contém o script para MySQL 8 com as 12 tabelas do diagrama original e as extensões do projeto: autenticação em `Usuario`, a tabela `CargoPermissao`, vínculo de cliente e endereço na ordem de serviço e campos de valoração e perda em `material`.
+`database/schema_reciclagreste.sql` contém o script para MySQL 8 com as 12 tabelas do diagrama original e as extensões do projeto: autenticação em `Usuario`, a tabela `CargoPermissao` (com a tela `MOTORISTA` e o campo `ocultarValores`), vínculo de cliente e endereço na ordem de serviço, o status `FINALIZADA`, os campos `inicio_execucao` e `fim_execucao` para o tempo do motorista e campos de valoração e perda em `material`.
 
 ## Publicação no GitHub Pages
 
