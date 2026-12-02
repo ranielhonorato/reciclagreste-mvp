@@ -30,27 +30,43 @@ São oito telas, todas com controle de acesso por cargo e com tema **escuro ou c
 - **Reabrir** (somente OS concluída) devolve a ordem para Em Andamento e apaga o horário de término, para corrigir inconsistências.
 - **Finalizar** (somente OS concluída) move a ordem para a coluna Finalizadas e a **trava**: não pode mais ser editada, reaberta, cancelada, reatribuída nem excluída. A ação é irreversível.
 
+<img src="docs/screenshots/os_finalizada.jpg" alt="Kanban com a coluna Finalizadas" />
+
 ### Permissões e valores das OS
 
 Cada cargo tem, por tela, o nível Bloqueado, Apenas Visualizar ou Gerenciar. Na linha de Ordens de Serviço há ainda a opção **Ocultar valores (R$) das OS**, que esconde custos, preços e valores estimados do cargo (o cargo Motorista já vem assim no demo).
 
-## Galeria
+<img src="docs/screenshots/perm_valores.jpg" alt="Permissões do cargo Motorista com a opção de ocultar valores" />
 
-**Modo escuro** (padrão) e **modo claro**, alternados pelo botão no canto superior direito:
+### Área do Motorista
+
+<p>
+  <img src="docs/screenshots/motorista.jpg" width="49%" alt="Ordens do motorista (modo escuro)" />
+  <img src="docs/screenshots/motorista_claro.jpg" width="49%" alt="Ordens do motorista (modo claro)" />
+  <img src="docs/screenshots/motorista_relatorio.jpg" width="49%" alt="Relatório de tempos" />
+  <img src="docs/screenshots/motorista_mobile.jpg" width="24%" alt="Área do Motorista no celular" />
+</p>
+
+### Cadastros
+
+<p>
+  <img src="docs/screenshots/clientes.jpg" width="49%" alt="Clientes" />
+  <img src="docs/screenshots/funcionarios.jpg" width="49%" alt="Funcionários" />
+  <img src="docs/screenshots/cargos.jpg" width="49%" alt="Cargos" />
+  <img src="docs/screenshots/perm.jpg" width="49%" alt="Matriz de permissões" />
+</p>
+
+### Modo escuro e modo claro
+
+O botão no canto superior direito (também na tela de login) alterna o tema.
 
 <p>
   <img src="docs/screenshots/login.jpg" width="49%" alt="Login no modo escuro" />
   <img src="docs/screenshots/login_claro.jpg" width="49%" alt="Login no modo claro" />
   <img src="docs/screenshots/dash.jpg" width="49%" alt="Dashboard no modo escuro" />
   <img src="docs/screenshots/dash_claro.jpg" width="49%" alt="Dashboard no modo claro" />
-  <img src="docs/screenshots/os_kanban.jpg" width="49%" alt="Kanban de ordens de serviço (escuro)" />
-  <img src="docs/screenshots/os_kanban_claro.jpg" width="49%" alt="Kanban de ordens de serviço (claro)" />
-  <img src="docs/screenshots/motorista.jpg" width="49%" alt="Área do Motorista (escuro)" />
-  <img src="docs/screenshots/motorista_claro.jpg" width="49%" alt="Área do Motorista (claro)" />
-  <img src="docs/screenshots/motorista_relatorio.jpg" width="49%" alt="Relatório de tempos dos motoristas" />
-  <img src="docs/screenshots/perm.jpg" width="49%" alt="Permissões dos cargos" />
-  <img src="docs/screenshots/clientes.jpg" width="49%" alt="Controle de clientes" />
-  <img src="docs/screenshots/cargos.jpg" width="49%" alt="Cargos" />
+  <img src="docs/screenshots/os_kanban.jpg" width="49%" alt="Kanban no modo escuro" />
+  <img src="docs/screenshots/os_kanban_claro.jpg" width="49%" alt="Kanban no modo claro" />
 </p>
 
 ## Como funciona por dentro
