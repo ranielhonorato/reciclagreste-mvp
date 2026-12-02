@@ -1,0 +1,187 @@
+import { describe, expect, it } from 'vitest';
+import { createInitialSeed } from '../data/seed';
+import * as ops from '../store/databaseOperations';
+import { computeFinancialMetrics } from '../utils/financialMetrics';
+import { isValidCEP, isValidCNPJ, isValidCPF, isValidPhone } from '../utils/validators';
+
+describe('Validadores cadastrais', () => {
+  it('valida CPF, CNPJ, CEP e telefone corretamente', () => {
+    expect(isValidCPF('111.222.333-44')).toBe(true);
+    expect(isValidCPF('000.000.000-00')).toBe(false);
+    expect(isValidCPF('12345')).toBe(false);
+
+    expect(isValidCNPJ('12.345.678/0001-90')).toBe(true);
+    expect(isValidCNPJ('11.111.111/1111-11')).toBe(false);
+
+    expect(isValidCEP('55296-300')).toBe(true);
+    expect(isValidCEP('5529')).toBe(false);
+
+    expect(isValidPhone('(87) 99911-0001')).toBe(true);
+    expect(isValidPhone('(87) 3761-2200')).toBe(true);
+    expect(isValidPhone('123')).toBe(false);
+  });
+});
+
+describe('Autenticação, Cargos e Permissões (RBAC)', () => {
+  it('autentica usuário existente e cria operador padrão no auto-cadastro', () => {
+    const db = createInitialSeed();
+    const admin = ops.authenticateUser(db, 'admin@reciclagreste.com.br', '123');
+    expect(admin.nomeCargo).toBe('Administrador');
+
+    const { db: nextDb, session } = ops.registerAccount(db, {
+      nomeCompleto: 'Novo Operador Teste',
+      cpf: '98765432100',
+      email: 'novo@reciclagreste.com.br',
+      senha: '123',
+    });
+    expect(session.nomeCargo).toBe('Operador de Coleta');
+    expect(nextDb.funcionarios.some((f) => f.cpf === '98765432100')).toBe(true);
+  });
+
+  it('bloqueia exclusão de cargo com funcionários vinculados e protege permissão do Admin', () => {
+    const db = createInitialSeed();
+    expect(() => ops.deleteCargo(db, 2)).toThrow(/funcionário/);
+    expect(() =>
+      ops.updateCargoPermission(db, 1, 'PERMISSOES', { podeVisualizar: false })
+    ).toThrow(/Administrador/);
+
+    const updated = ops.updateCargoPermission(db, 2, 'DASHBOARD', { podeVisualizar: true });
+    const perms = ops.getPermissionsForCargo(updated, 2);
+    expect(perms.DASHBOARD.podeVisualizar).toBe(true);
+  });
+
+  it('alterna corretamente entre Bloqueado, Apenas Visualizar e Gerenciar nas permissões', () => {
+    let db = createInitialSeed();
+
+    db = ops.setScreenPermissionMode(db, 2, 'FUNCIONARIOS', 'MANAGE');
+    let perm = ops.getPermissionsForCargo(db, 2).FUNCIONARIOS;
+    expect(ops.getPermissionAccessMode(perm)).toBe('MANAGE');
+    expect(perm.podeVisualizar && perm.podeCriar && perm.podeEditar && perm.podeExcluir).toBe(true);
+
+    db = ops.setScreenPermissionMode(db, 2, 'FUNCIONARIOS', 'VIEW_ONLY');
+    perm = ops.getPermissionsForCargo(db, 2).FUNCIONARIOS;
+    expect(ops.getPermissionAccessMode(perm)).toBe('VIEW_ONLY');
+    expect(perm.podeVisualizar).toBe(true);
+    expect(perm.podeCriar || perm.podeEditar || perm.podeExcluir).toBe(false);
+
+    db = ops.setScreenPermissionMode(db, 2, 'FUNCIONARIOS', 'BLOCKED');
+    perm = ops.getPermissionsForCargo(db, 2).FUNCIONARIOS;
+    expect(ops.getPermissionAccessMode(perm)).toBe('BLOCKED');
+    expect(perm.podeVisualizar).toBe(false);
+  });
+});
+
+describe('Clientes, Funcionários e Regras de Ordem de Serviço', () => {
+  it('permite cadastrar e remover cliente PF sem OS ativas, bloqueando cliente com OS ativa', () => {
+    let db = createInitialSeed();
+    db = ops.createClient(db, {
+      tipo: 'PESSOA_FISICA',
+      nome: 'Cliente Teste PF',
+      email: 'teste.pf@email.com',
+      documento: '12398745600',
+      dataNascimento: '1995-07-10',
+      enderecos: [
+        {
+          logradouro: 'Rua das Flores',
+          numero: '10',
+          bairro: 'Centro',
+          cidade: 'Garanhuns',
+          estado: 'PE',
+          cep: '55295000',
+        },
+      ],
+      telefones: [{ numeroTelefone: '87999001122' }],
+    });
+    const created = db.pessoasFisicas.find((p) => p.cpf === '12398745600');
+    expect(created).toBeDefined();
+
+    db = ops.deleteClient(db, created!.Usuario_idUsuario);
+    expect(db.pessoasFisicas.some((p) => p.cpf === '12398745600')).toBe(false);
+
+    // Usuario 5 possui OS 105 EM_ANDAMENTO
+    expect(() => ops.deleteClient(db, 5)).toThrow(/ativa/);
+  });
+
+  it('restringe LOCACAO_CACAMBA exclusivamente a Pessoa Jurídica (RF36)', () => {
+    const db = createInitialSeed();
+    expect(() =>
+      ops.createServiceOrder(db, {
+        tipo: 'LOCACAO_CACAMBA',
+        status: 'ABERTA',
+        Funcionario_idFuncionario: 2,
+        Cliente_Usuario_idUsuario: 5, // PF
+        Endereco_idEndereco: 3,
+        quantidade_cacambas: 2,
+        prazo_locacao_dias: 10,
+        observacoes: 'Tentativa PF',
+        materiais: [
+          {
+            tipo: 'Ferro',
+            peso_kg: 500,
+            peso_perdido_kg: 0,
+            valor_custo_kg: 0.5,
+            valor_venda_kg: 1.2,
+            status: 'BRUTO_RECEBIDO',
+          },
+        ],
+      })
+    ).toThrow(/Pessoa Jurídica/);
+
+    const okDb = ops.createServiceOrder(db, {
+      tipo: 'LOCACAO_CACAMBA',
+      status: 'ABERTA',
+      Funcionario_idFuncionario: 2,
+      Cliente_Usuario_idUsuario: 8, // PJ
+      Endereco_idEndereco: 6,
+      quantidade_cacambas: 2,
+      prazo_locacao_dias: 10,
+      observacoes: 'Locação PJ válida',
+      materiais: [
+        {
+          tipo: 'Papelão Ondulado',
+          peso_kg: 500,
+          peso_perdido_kg: 0,
+          valor_custo_kg: 0.45,
+          valor_venda_kg: 1.05,
+          status: 'BRUTO_RECEBIDO',
+        },
+      ],
+    });
+    expect(okDb.ordensServico.length).toBe(db.ordensServico.length + 1);
+  });
+
+  it('permite reatribuir OS a outro funcionário', () => {
+    const db = createInitialSeed();
+    const updated = ops.assignOsToEmployee(db, 107, 1);
+    const os107 = updated.ordensServico.find((o) => o.id_os === 107);
+    expect(os107?.Funcionario_idFuncionario).toBe(1);
+  });
+});
+
+describe('Motor de Métricas Financeiras (Dashboard)', () => {
+  it('calcula receita, valor em estoque, custo de perdas e ranking mais/menos vendidos', () => {
+    const db = createInitialSeed();
+    const metrics = computeFinancialMetrics(db, {
+      period: 'ALL',
+      materialTipo: 'ALL',
+      tipoOs: 'ALL',
+      statusOs: 'ALL',
+    });
+
+    expect(metrics.receitaVendas).toBeGreaterThan(0);
+    expect(metrics.valorEmEstoque).toBeGreaterThan(0);
+    expect(metrics.custoItensPerdidos).toBeGreaterThan(0);
+    expect(metrics.maisVendidos[0].receitaTotal).toBeGreaterThanOrEqual(
+      metrics.menosVendidos[0].receitaTotal
+    );
+
+    const filteredPet = computeFinancialMetrics(db, {
+      period: 'ALL',
+      materialTipo: 'Plástico PET',
+      tipoOs: 'ALL',
+      statusOs: 'ALL',
+    });
+    expect(filteredPet.rankingCompleto.every((r) => r.tipo === 'Plástico PET')).toBe(true);
+    expect(filteredPet.receitaVendas).toBeLessThan(metrics.receitaVendas);
+  });
+});
