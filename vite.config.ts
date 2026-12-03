@@ -6,4 +6,6 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  // VITE_INLINE_ASSETS=1 embute o .wasm do SQLite como data URI (build de arquivo único, usado no artefato).
+  build: process.env.VITE_INLINE_ASSETS ? { assetsInlineLimit: 100_000_000 } : {},
 });

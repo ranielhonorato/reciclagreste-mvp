@@ -71,8 +71,11 @@ O botão no canto superior direito (também na tela de login) alterna o tema.
 
 ## Como funciona por dentro
 
-- Roda 100% no navegador. Um repositório em memória, persistido no `localStorage`, imita um banco relacional com chaves estrangeiras, unicidade de CPF, CNPJ e e-mail, e bloqueio de exclusão de registros com vínculos.
-- A camada de dados fica isolada em `src/store/`, o que permite trocar por uma API com MySQL no futuro sem reescrever as telas.
+- Roda 100% no navegador, sobre um **banco SQLite real** (`sql.js`, SQLite compilado para WebAssembly). As 13 tabelas do modelo existem de fato, com `FOREIGN KEY`, `UNIQUE`, `CHECK` e *triggers* (`database/schema_sqlite.sql`). O arquivo do banco é salvo no `IndexedDB` do navegador e restaurado ao reabrir, então funciona no GitHub Pages sem servidor.
+- Toda alteração feita nas telas é gravada nas tabelas dentro de uma transação. Se o SQLite recusar (CPF duplicado, chave estrangeira inválida, locação de caçamba para Pessoa Física, edição de OS finalizada), a alteração é desfeita e a mensagem do banco aparece na tela.
+- O botão **Exportar banco (.sqlite)**, no menu lateral, baixa o arquivo `reciclagreste.sqlite` para abrir no DB Browser for SQLite, DBeaver ou pelo terminal (`sqlite3 reciclagreste.sqlite`).
+- Quem já usava a versão anterior (dados no `localStorage`) tem os dados migrados automaticamente para o SQLite na primeira abertura.
+- As regras de negócio ficam em `src/store/databaseOperations.ts` e a camada SQLite em `src/db/`. Isso permite trocar por uma API com MySQL no futuro sem reescrever as telas.
 - O botão **Restaurar Dados Demo** volta ao conjunto inicial (clientes, funcionários, cargos, materiais e OS de Garanhuns e região).
 - O cálculo financeiro está em `src/utils/financialMetrics.ts`, como funções puras e testadas.
 
@@ -91,7 +94,7 @@ Na tela de login há também botões de acesso rápido. Quem já abriu o app ant
 
 ## Tecnologias
 
-React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide e Vitest (11 testes). Fontes Fraunces e Figtree, via Google Fonts.
+React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide, SQLite via sql.js (WebAssembly) e Vitest (17 testes). Fontes Fraunces e Figtree, via Google Fonts.
 
 ## Rodando localmente
 
@@ -106,7 +109,7 @@ npm run build    # build de produção em dist/
 
 ## Banco de dados
 
-`database/schema_reciclagreste.sql` contém o script para MySQL 8 com as 12 tabelas do diagrama original e as extensões do projeto: autenticação em `Usuario`, a tabela `CargoPermissao` (com a tela `MOTORISTA` e o campo `ocultarValores`), vínculo de cliente e endereço na ordem de serviço, o status `FINALIZADA`, os campos `inicio_execucao` e `fim_execucao` para o tempo do motorista e campos de valoração e perda em `material`.
+`database/schema_sqlite.sql` é o schema que o app usa (SQLite, 13 tabelas, com constraints e triggers como a regra "locação só para PJ" e a trava de OS finalizada). `database/schema_reciclagreste.sql` contém o script equivalente para MySQL 8 com as tabelas do diagrama original e as extensões do projeto: autenticação em `Usuario`, a tabela `CargoPermissao` (com a tela `MOTORISTA` e o campo `ocultarValores`), vínculo de cliente e endereço na ordem de serviço, o status `FINALIZADA`, os campos `inicio_execucao` e `fim_execucao` para o tempo do motorista e campos de valoração e perda em `material`.
 
 ## Publicação no GitHub Pages
 
@@ -116,11 +119,11 @@ O workflow em `.github/workflows/deploy.yml` roda os testes, gera o build e publ
 
 Este é um MVP de demonstração, e vale saber o que ele ainda não faz:
 
-- **Segurança:** as senhas ficam em texto puro no `localStorage` e as permissões só são aplicadas na interface. Não há servidor para impor as regras. Não use dados reais.
+- **Segurança:** as senhas ficam em texto puro no banco SQLite do navegador e as permissões só são aplicadas na interface. Não há servidor para impor as regras. Não use dados reais.
 - **Validação de CPF e CNPJ:** confere apenas formato e quantidade de dígitos, sem calcular os dígitos verificadores. Os CPFs e CNPJs dos dados demo são fictícios.
-- **Regras só no código:** a restrição de locação de caçamba apenas para Pessoa Jurídica está no TypeScript, e o script SQL ainda não tem trava equivalente.
+- **Regras duplicadas:** a restrição de locação de caçamba apenas para Pessoa Jurídica existe no TypeScript e no schema SQLite (trigger), mas ainda não no script MySQL.
 - **Estoque no dashboard:** o valor em estoque usa o preço de venda por kg, e não o custo.
-- **Dados por navegador:** cada visitante tem sua própria cópia dos dados, sem compartilhamento entre pessoas.
+- **Dados por navegador:** o arquivo SQLite fica no `IndexedDB` de cada visitante, sem compartilhamento entre pessoas. Limpar os dados do site apaga o banco (use o botão de exportar para guardar uma cópia).
 
 ## Licença
 

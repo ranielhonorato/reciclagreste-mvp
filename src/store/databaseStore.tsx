@@ -1,6 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { createInitialSeed } from '../data/seed';
 import {
+  exportSqliteFile,
+  getStorageWarning,
+  openSqlite,
+  persistToSqlite,
+  reloadFromSqlite,
+} from '../db/sqliteStorage';
+import {
   AuthSession,
   CargoPermissao,
   ReciclAgresteDatabase,
@@ -30,6 +37,9 @@ interface DatabaseContextValue {
   logout: () => void;
   setSimulatedCargoId: (idCargo: number | null) => void;
   resetDemoData: () => void;
+  dbError: string | null;
+  dismissDbError: () => void;
+  downloadSqlite: () => void;
   // Mutators
   createCargo: (payload: ops.CargoPayload) => void;
   updateCargo: (idCargo: number, payload: ops.CargoPayload) => void;
@@ -85,12 +95,14 @@ function migrateDb(db: ReciclAgresteDatabase): ReciclAgresteDatabase {
   return { ...db, permissoes: [...db.permissoes, ...extra] };
 }
 
-function loadInitialDb(): ReciclAgresteDatabase {
+/** Banco antigo (JSON no localStorage), usado só para migrar para o SQLite na primeira abertura. */
+function loadLegacyOrSeed(): ReciclAgresteDatabase {
   try {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as ReciclAgresteDatabase;
       if (parsed && Array.isArray(parsed.cargos) && Array.isArray(parsed.ordensServico)) {
+        localStorage.removeItem(DB_STORAGE_KEY);
         return migrateDb(parsed);
       }
     }
@@ -110,16 +122,28 @@ function loadInitialSession(): AuthSession | null {
   return null;
 }
 
+let initialDb: ReciclAgresteDatabase | null = null;
+
+/** Abre o SQLite e carrega o estado antes de renderizar o app. */
+export async function bootstrapDatabase(): Promise<void> {
+  initialDb = await openSqlite(loadLegacyOrSeed);
+}
+
 export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [db, setDb] = useState<ReciclAgresteDatabase>(loadInitialDb);
+  const [db, setDb] = useState<ReciclAgresteDatabase>(() => initialDb ?? createInitialSeed());
+  const [dbError, setDbError] = useState<string | null>(getStorageWarning);
   const [session, setSession] = useState<AuthSession | null>(loadInitialSession);
   const [simulatedCargoId, setSimulatedCargoId] = useState<number | null>(null);
 
+  // Toda alteração é gravada nas tabelas SQLite. Se o banco recusar (FK, UNIQUE, CHECK, trigger),
+  // a alteração é desfeita e a mensagem do SQLite é mostrada.
   useEffect(() => {
     try {
-      localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
-    } catch {
-      // ignore quota error
+      persistToSqlite(db);
+    } catch (err) {
+      const reverted = reloadFromSqlite();
+      setDbError(`O banco SQLite recusou a alteração: ${err instanceof Error ? err.message : String(err)}`);
+      if (reverted) setDb(reverted);
     }
   }, [db]);
 
@@ -224,7 +248,24 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [session]);
 
+  const dismissDbError = useCallback(() => setDbError(null), []);
+
+  const downloadSqlite = useCallback(() => {
+    const bytes = exportSqliteFile();
+    if (!bytes) return;
+    const blob = new Blob([bytes as BlobPart], { type: 'application/vnd.sqlite3' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'reciclagreste.sqlite';
+    a.click();
+    URL.revokeObjectURL(url);
+  }, []);
+
   const value: DatabaseContextValue = {
+    dbError,
+    dismissDbError,
+    downloadSqlite,
     db,
     session: syncedSession,
     simulatedCargoId,

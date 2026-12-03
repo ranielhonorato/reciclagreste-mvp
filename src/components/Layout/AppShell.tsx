@@ -7,6 +7,7 @@ import {
   Eye,
   Leaf,
   LogOut,
+  Database,
   Menu,
   Truck,
   Recycle,
@@ -41,6 +42,9 @@ export const AppShell: React.FC = () => {
     setSimulatedCargoId,
     logout,
     resetDemoData,
+    dbError,
+    dismissDbError,
+    downloadSqlite,
   } = useDatabase();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
@@ -130,6 +134,16 @@ export const AppShell: React.FC = () => {
 
         <button
           type="button"
+          onClick={downloadSqlite}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-800/80 px-3 py-2 text-xs font-medium text-ink-2 transition hover:bg-emerald-900/50 hover:text-ink"
+          title="Baixa o banco SQLite com todas as tabelas"
+        >
+          <Database className="h-3.5 w-3.5" />
+          Exportar banco (.sqlite)
+        </button>
+
+        <button
+          type="button"
           onClick={resetDemoData}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-800/80 px-3 py-2 text-xs font-medium text-ink-2 transition hover:bg-emerald-900/50 hover:text-ink"
         >
@@ -215,6 +229,17 @@ export const AppShell: React.FC = () => {
 
         <main className="flex-1 p-4 lg:p-8">
           <div className="mx-auto max-w-7xl">
+            {dbError && (
+              <div
+                role="alert"
+                className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-bad/30 bg-bad/10 px-4 py-3 text-sm text-bad"
+              >
+                <span>{dbError}</span>
+                <button type="button" onClick={dismissDbError} className="text-xs font-semibold underline">
+                  Fechar
+                </button>
+              </div>
+            )}
             <Outlet />
           </div>
         </main>
