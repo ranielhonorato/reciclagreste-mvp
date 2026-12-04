@@ -97,4 +97,16 @@ describe('SQLite (sql.js)', () => {
     const reopened = new SQL.Database(bytes);
     expect(loadFromSqlite(reopened).cargos.length).toBe(createInitialSeed().cargos.length);
   });
+  it('grava horários de funcionário nas tabelas Horarios e RegistrosDeHorarios', () => {
+    const sqlDb = freshDb();
+    let state = createInitialSeed();
+    saveToSqlite(sqlDb, state);
+    state = ops.addEmployeeSchedule(state, 3, {
+      data: '2026-12-01', entrada: '07:00', saidaAlmoco: '', voltaAlmoco: '', saida: '13:00',
+    });
+    saveToSqlite(sqlDb, state);
+    const back = loadFromSqlite(sqlDb);
+    const reg = back.registrosHorarios.find((r) => r.Funcionario_idFuncionario === 3)!;
+    expect(back.horarios.find((h) => h.idHorarios === reg.idHorarios)!.saida).toBe('13:00');
+  });
 });

@@ -226,4 +226,27 @@ describe('Motor de Métricas Financeiras (Dashboard)', () => {
     expect(() => ops.transitionServiceOrderStatus(locked, 112, 'CANCELADA')).toThrow();
     expect(() => ops.assignOsToEmployee(locked, 112, 1)).toThrow();
   });
+  it('cadastra, edita e exclui horários de trabalho do funcionário', () => {
+    const db = createInitialSeed();
+    const base = { data: '2026-12-01', entrada: '07:00', saidaAlmoco: '11:30', voltaAlmoco: '12:30', saida: '16:00' };
+    const added = ops.addEmployeeSchedule(db, 3, base);
+    const reg = added.registrosHorarios.find((r) => r.Funcionario_idFuncionario === 3)!;
+    expect(ops.getCurrentSchedule(added, 3)!.horario.entrada).toBe('07:00');
+
+    expect(() => ops.addEmployeeSchedule(added, 3, base)).toThrow(/mesma data|essa data/);
+    expect(() => ops.addEmployeeSchedule(db, 3, { ...base, data: '2026-12-02', saidaAlmoco: '13:00', voltaAlmoco: '12:00' })).toThrow(/ordem/);
+    expect(() => ops.addEmployeeSchedule(db, 3, { ...base, data: '2026-12-02', entrada: '25:00' })).toThrow();
+
+    const noLunch = ops.addEmployeeSchedule(db, 4, { ...base, saidaAlmoco: '', voltaAlmoco: '' });
+    expect(noLunch.horarios.at(-1)!.saidaAlmoco).toBe('');
+
+    // editar não altera o horário compartilhado de outros funcionários
+    const edited = ops.updateEmployeeSchedule(db, 1, { ...base, data: db.registrosHorarios[0].data });
+    expect(edited.horarios.find((h) => h.idHorarios === edited.registrosHorarios[0].idHorarios)!.entrada).toBe('07:00');
+    expect(ops.getCurrentSchedule(edited, 2)!.horario.entrada).toBe('08:00');
+
+    const removed = ops.deleteEmployeeSchedule(added, reg.idRegistroHorario);
+    expect(removed.registrosHorarios.some((r) => r.idRegistroHorario === reg.idRegistroHorario)).toBe(false);
+    expect(removed.horarios.some((h) => h.idHorarios === reg.idHorarios)).toBe(false);
+  });
 });

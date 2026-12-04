@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { createInitialSeed } from '../data/seed';
 import {
   exportSqliteFile,
@@ -65,6 +65,9 @@ interface DatabaseContextValue {
   assignOsToEmployee: (idOs: number, idFuncionario: number) => void;
   createServiceOrder: (payload: ops.OrdemServicoPayload) => void;
   updateServiceOrder: (idOs: number, payload: ops.OrdemServicoPayload) => void;
+  addEmployeeSchedule: (idFuncionario: number, payload: ops.SchedulePayload) => void;
+  updateEmployeeSchedule: (idRegistro: number, payload: ops.SchedulePayload) => void;
+  deleteEmployeeSchedule: (idRegistro: number) => void;
   startServiceOrder: (idOs: number) => void;
   reopenServiceOrder: (idOs: number) => void;
   finalizeServiceOrder: (idOs: number) => void;
@@ -248,6 +251,16 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [session]);
 
+  // Executa a operação na hora (fora do render) para que erros de validação cheguem ao formulário
+  // em vez de derrubar a tela. O ref garante encadeamento correto de chamadas seguidas.
+  const dbRef = useRef(db);
+  dbRef.current = db;
+  const applyOp = (fn: (prev: ReciclAgresteDatabase) => ReciclAgresteDatabase) => {
+    const next = fn(dbRef.current);
+    dbRef.current = next;
+    setDb(next);
+  };
+
   const dismissDbError = useCallback(() => setDbError(null), []);
 
   const downloadSqlite = useCallback(() => {
@@ -281,31 +294,34 @@ export const DatabaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     logout,
     setSimulatedCargoId,
     resetDemoData,
-    createCargo: (p) => setDb((prev) => ops.createCargo(prev, p)),
-    updateCargo: (id, p) => setDb((prev) => ops.updateCargo(prev, id, p)),
-    deleteCargo: (id) => setDb((prev) => ops.deleteCargo(prev, id)),
+    createCargo: (p) => applyOp((prev) => ops.createCargo(prev, p)),
+    updateCargo: (id, p) => applyOp((prev) => ops.updateCargo(prev, id, p)),
+    deleteCargo: (id) => applyOp((prev) => ops.deleteCargo(prev, id)),
     updatePermission: (idCargo, tela, patch) =>
-      setDb((prev) => ops.updateCargoPermission(prev, idCargo, tela, patch)),
+      applyOp((prev) => ops.updateCargoPermission(prev, idCargo, tela, patch)),
     setPermissionMode: (idCargo, tela, mode) =>
-      setDb((prev) => ops.setScreenPermissionMode(prev, idCargo, tela, mode)),
-    createClient: (p) => setDb((prev) => ops.createClient(prev, p)),
-    updateClient: (uid, p) => setDb((prev) => ops.updateClient(prev, uid, p)),
-    deleteClient: (uid) => setDb((prev) => ops.deleteClient(prev, uid)),
-    createEmployee: (p) => setDb((prev) => ops.createEmployee(prev, p)),
-    updateEmployee: (fid, p) => setDb((prev) => ops.updateEmployee(prev, fid, p)),
+      applyOp((prev) => ops.setScreenPermissionMode(prev, idCargo, tela, mode)),
+    createClient: (p) => applyOp((prev) => ops.createClient(prev, p)),
+    updateClient: (uid, p) => applyOp((prev) => ops.updateClient(prev, uid, p)),
+    deleteClient: (uid) => applyOp((prev) => ops.deleteClient(prev, uid)),
+    createEmployee: (p) => applyOp((prev) => ops.createEmployee(prev, p)),
+    updateEmployee: (fid, p) => applyOp((prev) => ops.updateEmployee(prev, fid, p)),
     deleteEmployee: (fid) =>
-      setDb((prev) => ops.deleteEmployee(prev, fid, syncedSession?.idUsuario)),
-    assignOsToEmployee: (osId, fid) => setDb((prev) => ops.assignOsToEmployee(prev, osId, fid)),
-    createServiceOrder: (p) => setDb((prev) => ops.createServiceOrder(prev, p)),
-    updateServiceOrder: (osId, p) => setDb((prev) => ops.updateServiceOrder(prev, osId, p)),
-    reopenServiceOrder: (osId) => setDb((prev) => ops.reopenServiceOrder(prev, osId)),
-    finalizeServiceOrder: (osId) => setDb((prev) => ops.finalizeServiceOrder(prev, osId)),
-    startServiceOrder: (osId) => setDb((prev) => ops.startServiceOrder(prev, osId)),
+      applyOp((prev) => ops.deleteEmployee(prev, fid, syncedSession?.idUsuario)),
+    assignOsToEmployee: (osId, fid) => applyOp((prev) => ops.assignOsToEmployee(prev, osId, fid)),
+    createServiceOrder: (p) => applyOp((prev) => ops.createServiceOrder(prev, p)),
+    updateServiceOrder: (osId, p) => applyOp((prev) => ops.updateServiceOrder(prev, osId, p)),
+    addEmployeeSchedule: (idFunc, payload) => applyOp((prev) => ops.addEmployeeSchedule(prev, idFunc, payload)),
+    updateEmployeeSchedule: (idReg, payload) => applyOp((prev) => ops.updateEmployeeSchedule(prev, idReg, payload)),
+    deleteEmployeeSchedule: (idReg) => applyOp((prev) => ops.deleteEmployeeSchedule(prev, idReg)),
+    reopenServiceOrder: (osId) => applyOp((prev) => ops.reopenServiceOrder(prev, osId)),
+    finalizeServiceOrder: (osId) => applyOp((prev) => ops.finalizeServiceOrder(prev, osId)),
+    startServiceOrder: (osId) => applyOp((prev) => ops.startServiceOrder(prev, osId)),
     transitionServiceOrderStatus: (osId, st, motivo) =>
-      setDb((prev) => ops.transitionServiceOrderStatus(prev, osId, st, motivo)),
-    deleteServiceOrder: (osId) => setDb((prev) => ops.deleteServiceOrder(prev, osId)),
-    upsertMaterial: (input) => setDb((prev) => ops.upsertStandaloneMaterial(prev, input)),
-    deleteMaterial: (idMat) => setDb((prev) => ops.deleteMaterial(prev, idMat)),
+      applyOp((prev) => ops.transitionServiceOrderStatus(prev, osId, st, motivo)),
+    deleteServiceOrder: (osId) => applyOp((prev) => ops.deleteServiceOrder(prev, osId)),
+    upsertMaterial: (input) => applyOp((prev) => ops.upsertStandaloneMaterial(prev, input)),
+    deleteMaterial: (idMat) => applyOp((prev) => ops.deleteMaterial(prev, idMat)),
   };
 
   return <DatabaseContext.Provider value={value}>{children}</DatabaseContext.Provider>;

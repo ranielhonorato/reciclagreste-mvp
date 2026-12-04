@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   ClipboardList,
+  Clock,
   Edit3,
   Eye,
   Link2,
@@ -12,7 +13,13 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { useDatabase } from '../store/databaseStore';
-import { EmployeePayload, EnderecoInput, TelefoneInput } from '../store/databaseOperations';
+import {
+  EmployeePayload,
+  EnderecoInput,
+  getCurrentSchedule,
+  SchedulePayload,
+  TelefoneInput,
+} from '../store/databaseOperations';
 import { Funcionario } from '../types/database';
 import { Modal } from '../components/Common/Modal';
 import { ConfirmDialog } from '../components/Common/ConfirmDialog';
@@ -34,6 +41,9 @@ export const EmployeesPage: React.FC = () => {
     updateEmployee,
     deleteEmployee,
     assignOsToEmployee,
+    addEmployeeSchedule,
+    updateEmployeeSchedule,
+    deleteEmployeeSchedule,
   } = useDatabase();
 
   const [search, setSearch] = useState('');
@@ -55,6 +65,40 @@ export const EmployeesPage: React.FC = () => {
   const [linkEmp, setLinkEmp] = useState<Funcionario | null>(null);
   const [osToAssignId, setOsToAssignId] = useState<number | ''>('');
   const [linkMessage, setLinkMessage] = useState<string | null>(null);
+
+  // Horários de trabalho
+  const EMPTY_SCHEDULE: SchedulePayload = {
+    data: new Date().toISOString().slice(0, 10),
+    entrada: '08:00',
+    saidaAlmoco: '12:00',
+    voltaAlmoco: '13:00',
+    saida: '17:00',
+  };
+  const [scheduleEmp, setScheduleEmp] = useState<Funcionario | null>(null);
+  const [scheduleForm, setScheduleForm] = useState<SchedulePayload>(EMPTY_SCHEDULE);
+  const [editingRegId, setEditingRegId] = useState<number | null>(null);
+  const [scheduleError, setScheduleError] = useState<string | null>(null);
+  const [scheduleDeleteId, setScheduleDeleteId] = useState<number | null>(null);
+
+  const openSchedules = (emp: Funcionario) => {
+    setScheduleEmp(emp);
+    setEditingRegId(null);
+    setScheduleForm({ ...EMPTY_SCHEDULE });
+    setScheduleError(null);
+  };
+
+  const submitSchedule = () => {
+    if (!scheduleEmp) return;
+    setScheduleError(null);
+    try {
+      if (editingRegId !== null) updateEmployeeSchedule(editingRegId, scheduleForm);
+      else addEmployeeSchedule(scheduleEmp.idFuncionario, scheduleForm);
+      setEditingRegId(null);
+      setScheduleForm({ ...EMPTY_SCHEDULE });
+    } catch (err) {
+      setScheduleError(err instanceof Error ? err.message : 'Não foi possível salvar o horário.');
+    }
+  };
 
   const [deleteTarget, setDeleteTarget] = useState<Funcionario | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -296,6 +340,17 @@ export const EmployeesPage: React.FC = () => {
                         <div className="mt-1 font-mono text-xs text-ink-3">
                           Matrícula: {emp.matricula}
                         </div>
+                        {(() => {
+                          const cur = getCurrentSchedule(db, emp.idFuncionario);
+                          return (
+                            <div className="mt-1 flex items-center gap-1 text-xs text-ink-3">
+                              <Clock className="h-3 w-3 text-ok" />
+                              {cur
+                                ? `${cur.horario.entrada}–${cur.horario.saida}`
+                                : 'Sem horário cadastrado'}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       <td className="px-5 py-4 text-xs text-ink-2">
@@ -337,6 +392,14 @@ export const EmployeesPage: React.FC = () => {
                             title="Ver ficha e Ordens de Serviço"
                           >
                             {canEdit ? <ClipboardList className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openSchedules(emp)}
+                            className="rounded-lg p-2 text-ink-3 hover:bg-surface hover:text-ok"
+                            title="Horários de trabalho"
+                          >
+                            <Clock className="h-4 w-4" />
                           </button>
                           {canEdit && (
                             <button
@@ -492,6 +555,170 @@ export const EmployeesPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      {/* Horários de trabalho */}
+      <Modal
+        open={Boolean(scheduleEmp)}
+        title={`Horários de trabalho — ${scheduleEmp?.nomeCompleto ?? ''}`}
+        subtitle="Cada horário vale a partir da data de início; o mais recente até hoje é o vigente."
+        onClose={() => setScheduleEmp(null)}
+        maxWidthClass="max-w-2xl"
+      >
+        {scheduleEmp && (
+          <div className="space-y-5">
+            {canEdit && (
+              <div className="rounded-xl border border-line-2 bg-surface p-4">
+                <div className="mb-3 text-xs font-semibold text-ink">
+                  {editingRegId !== null ? 'Editar horário' : 'Novo horário'}
+                </div>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                  {(
+                    [
+                      ['data', 'Vigência desde', 'date'],
+                      ['entrada', 'Entrada', 'time'],
+                      ['saidaAlmoco', 'Saída almoço', 'time'],
+                      ['voltaAlmoco', 'Volta almoço', 'time'],
+                      ['saida', 'Saída', 'time'],
+                    ] as const
+                  ).map(([field, label, type]) => (
+                    <label key={field} className="text-xs font-medium text-ink-2">
+                      {label}
+                      <input
+                        type={type}
+                        value={scheduleForm[field]}
+                        onChange={(e) => setScheduleForm((f) => ({ ...f, [field]: e.target.value }))}
+                        className="mt-1 w-full rounded-lg border border-line-2 bg-surface px-2.5 py-2 text-sm text-ink focus:border-emerald-500 focus:outline-none"
+                      />
+                    </label>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-ink-3">Sem intervalo de almoço? Deixe os dois campos de almoço em branco.</p>
+                {scheduleError && (
+                  <div className="mt-3 rounded-lg border border-bad/30 bg-bad/10 px-3 py-2 text-xs text-bad">
+                    {scheduleError}
+                  </div>
+                )}
+                <div className="mt-3 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={submitSchedule}
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    {editingRegId !== null ? 'Salvar alterações' : 'Cadastrar horário'}
+                  </button>
+                  {editingRegId !== null && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingRegId(null);
+                        setScheduleError(null);
+                        setScheduleForm({ ...EMPTY_SCHEDULE });
+                      }}
+                      className="rounded-xl border border-line-2 px-4 py-2 text-xs font-semibold text-ink-2 hover:bg-surface-2"
+                    >
+                      Cancelar edição
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {(() => {
+              const regs = db.registrosHorarios
+                .filter((r) => r.Funcionario_idFuncionario === scheduleEmp.idFuncionario)
+                .sort((a, b) => b.data.localeCompare(a.data));
+              const current = getCurrentSchedule(db, scheduleEmp.idFuncionario)?.registro.idRegistroHorario;
+              if (!regs.length) {
+                return <p className="text-sm text-ink-3">Nenhum horário cadastrado para este funcionário.</p>;
+              }
+              return (
+                <div className="overflow-x-auto rounded-xl border border-line">
+                  <table className="w-full min-w-[480px] text-left text-sm">
+                    <thead className="bg-surface text-xs uppercase tracking-wider text-ink-3">
+                      <tr>
+                        <th className="px-4 py-2.5">Desde</th>
+                        <th className="px-4 py-2.5">Entrada</th>
+                        <th className="px-4 py-2.5">Almoço</th>
+                        <th className="px-4 py-2.5">Saída</th>
+                        <th className="px-4 py-2.5 text-right">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-line">
+                      {regs.map((r) => {
+                        const h = db.horarios.find((x) => x.idHorarios === r.idHorarios);
+                        if (!h) return null;
+                        return (
+                          <tr key={r.idRegistroHorario}>
+                            <td className="px-4 py-2.5 text-ink">
+                              {formatDateBR(r.data)}
+                              {r.idRegistroHorario === current && (
+                                <span className="ml-2 rounded-full bg-ok/15 px-2 py-0.5 text-xs font-semibold text-ok">
+                                  vigente
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-4 py-2.5 tabular-nums text-ink-2">{h.entrada}</td>
+                            <td className="px-4 py-2.5 tabular-nums text-ink-2">
+                              {h.saidaAlmoco ? `${h.saidaAlmoco} – ${h.voltaAlmoco}` : '—'}
+                            </td>
+                            <td className="px-4 py-2.5 tabular-nums text-ink-2">{h.saida}</td>
+                            <td className="px-4 py-2.5 text-right">
+                              {canEdit && (
+                                <div className="inline-flex gap-1">
+                                  <button
+                                    type="button"
+                                    title="Editar horário"
+                                    onClick={() => {
+                                      setEditingRegId(r.idRegistroHorario);
+                                      setScheduleError(null);
+                                      setScheduleForm({
+                                        data: r.data,
+                                        entrada: h.entrada,
+                                        saidaAlmoco: h.saidaAlmoco,
+                                        voltaAlmoco: h.voltaAlmoco,
+                                        saida: h.saida,
+                                      });
+                                    }}
+                                    className="rounded-lg p-1.5 text-ink-3 hover:bg-surface-2 hover:text-ink"
+                                  >
+                                    <Edit3 className="h-4 w-4" />
+                                  </button>
+                                  {canDelete && (
+                                    <button
+                                      type="button"
+                                      title="Excluir horário"
+                                      onClick={() => setScheduleDeleteId(r.idRegistroHorario)}
+                                      className="rounded-lg p-1.5 text-ink-3 hover:bg-bad/10 hover:text-bad"
+                                    >
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              );
+            })()}
+          </div>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={scheduleDeleteId !== null}
+        title="Excluir horário"
+        message="Deseja excluir este registro de horário do funcionário?"
+        confirmLabel="Excluir"
+        onCancel={() => setScheduleDeleteId(null)}
+        onConfirm={() => {
+          if (scheduleDeleteId !== null) deleteEmployeeSchedule(scheduleDeleteId);
+          setScheduleDeleteId(null);
+        }}
+      />
 
       {/* OS Linkage / Detail Modal */}
       <Modal

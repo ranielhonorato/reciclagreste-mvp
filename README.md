@@ -14,7 +14,7 @@ São oito telas, todas com controle de acesso por cargo e com tema **escuro ou c
 |---|---|
 | Login e cadastro | Entrada por e-mail e senha, auto-cadastro e acesso rápido para apresentação |
 | Clientes | Pessoa Física e Jurídica, com vários endereços e telefones |
-| Funcionários | Cadastro, cargo, contatos e vínculo ou reatribuição de Ordens de Serviço |
+| Funcionários | Cadastro, cargo, contatos, **horários de trabalho** (entrada, almoço e saída, com data de início da vigência e histórico) e vínculo ou reatribuição de Ordens de Serviço |
 | Cargos | Salário base, descrição e atalho para as permissões |
 | Ordens de Serviço | Kanban e lista de coletas, locação de caçamba (somente PJ), recebimento e venda, com estoque de materiais. Veja o ciclo de vida abaixo |
 | Permissões | Cada tela por cargo em três níveis: Bloqueado, Apenas Visualizar ou Gerenciar (criar, editar, excluir), mais a opção de ocultar os valores (R$) das Ordens de Serviço |
@@ -53,6 +53,7 @@ Cada cargo tem, por tela, o nível Bloqueado, Apenas Visualizar ou Gerenciar. Na
   <img src="docs/screenshots/clientes.jpg" width="49%" alt="Clientes" />
   <img src="docs/screenshots/funcionarios.jpg" width="49%" alt="Funcionários" />
   <img src="docs/screenshots/cargos.jpg" width="49%" alt="Cargos" />
+  <img src="docs/screenshots/funcionarios_horarios.jpg" width="49%" alt="Cadastro de horários do funcionário" />
   <img src="docs/screenshots/perm.jpg" width="49%" alt="Matriz de permissões" />
 </p>
 
@@ -94,7 +95,7 @@ Na tela de login há também botões de acesso rápido. Quem já abriu o app ant
 
 ## Tecnologias
 
-React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide, SQLite via sql.js (WebAssembly) e Vitest (17 testes). Fontes Fraunces e Figtree, via Google Fonts.
+React 19, TypeScript, Vite, Tailwind CSS v4, React Router, Lucide, SQLite via sql.js (WebAssembly) e Vitest (19 testes). Fontes Fraunces e Figtree, via Google Fonts.
 
 ## Rodando localmente
 

@@ -750,6 +750,142 @@ export function updateEmployee(
   };
 }
 
+export interface SchedulePayload {
+  /** Data de início da vigência deste horário (AAAA-MM-DD). */
+  data: string;
+  entrada: string;
+  saidaAlmoco: string;
+  voltaAlmoco: string;
+  saida: string;
+}
+
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function toMinutes(hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function validateSchedule(
+  db: ReciclAgresteDatabase,
+  idFuncionario: number,
+  payload: SchedulePayload,
+  ignoreRegistroId?: number
+) {
+  if (!db.funcionarios.some((f) => f.idFuncionario === idFuncionario)) {
+    throw new Error('Funcionário não encontrado.');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(payload.data)) throw new Error('Informe a data de início da vigência.');
+  if (!HHMM.test(payload.entrada) || !HHMM.test(payload.saida)) {
+    throw new Error('Informe os horários de entrada e saída (HH:MM).');
+  }
+  const hasLunch = Boolean(payload.saidaAlmoco || payload.voltaAlmoco);
+  if (hasLunch) {
+    if (!HHMM.test(payload.saidaAlmoco) || !HHMM.test(payload.voltaAlmoco)) {
+      throw new Error('Preencha saída e volta do almoço (ou deixe os dois em branco).');
+    }
+    const t = [payload.entrada, payload.saidaAlmoco, payload.voltaAlmoco, payload.saida].map(toMinutes);
+    if (!(t[0] < t[1] && t[1] < t[2] && t[2] < t[3])) {
+      throw new Error('Os horários devem seguir a ordem: entrada, saída do almoço, volta do almoço e saída.');
+    }
+  } else if (toMinutes(payload.entrada) >= toMinutes(payload.saida)) {
+    throw new Error('A saída deve ser depois da entrada.');
+  }
+  const dup = db.registrosHorarios.some(
+    (r) =>
+      r.Funcionario_idFuncionario === idFuncionario &&
+      r.data === payload.data &&
+      r.idRegistroHorario !== ignoreRegistroId
+  );
+  if (dup) throw new Error('Este funcionário já tem um horário com essa data de início. Edite o existente.');
+}
+
+function removeOrphanSchedules(db: ReciclAgresteDatabase): ReciclAgresteDatabase {
+  const used = new Set(db.registrosHorarios.map((r) => r.idHorarios));
+  return { ...db, horarios: db.horarios.filter((h) => used.has(h.idHorarios)) };
+}
+
+/** Horário vigente hoje: o registro mais recente com início até hoje (ou o mais próximo no futuro). */
+export function getCurrentSchedule(db: ReciclAgresteDatabase, idFuncionario: number) {
+  const regs = db.registrosHorarios
+    .filter((r) => r.Funcionario_idFuncionario === idFuncionario)
+    .sort((a, b) => b.data.localeCompare(a.data));
+  const today = todayISO();
+  const registro = regs.find((r) => r.data <= today) ?? regs[regs.length - 1];
+  if (!registro) return null;
+  const horario = db.horarios.find((h) => h.idHorarios === registro.idHorarios);
+  return horario ? { registro, horario } : null;
+}
+
+export function addEmployeeSchedule(
+  db: ReciclAgresteDatabase,
+  idFuncionario: number,
+  payload: SchedulePayload
+): ReciclAgresteDatabase {
+  validateSchedule(db, idFuncionario, payload);
+  const idHorarios = Math.max(0, ...db.horarios.map((h) => h.idHorarios)) + 1;
+  const idRegistroHorario = Math.max(0, ...db.registrosHorarios.map((r) => r.idRegistroHorario)) + 1;
+  return {
+    ...db,
+    horarios: [
+      ...db.horarios,
+      {
+        idHorarios,
+        entrada: payload.entrada,
+        saidaAlmoco: payload.saidaAlmoco,
+        voltaAlmoco: payload.voltaAlmoco,
+        saida: payload.saida,
+      },
+    ],
+    registrosHorarios: [
+      ...db.registrosHorarios,
+      { idRegistroHorario, idHorarios, data: payload.data, Funcionario_idFuncionario: idFuncionario },
+    ],
+  };
+}
+
+export function updateEmployeeSchedule(
+  db: ReciclAgresteDatabase,
+  idRegistroHorario: number,
+  payload: SchedulePayload
+): ReciclAgresteDatabase {
+  const reg = db.registrosHorarios.find((r) => r.idRegistroHorario === idRegistroHorario);
+  if (!reg) throw new Error('Registro de horário não encontrado.');
+  validateSchedule(db, reg.Funcionario_idFuncionario, payload, idRegistroHorario);
+  // cria um horário novo (o antigo pode ser compartilhado com outros funcionários)
+  const idHorarios = Math.max(0, ...db.horarios.map((h) => h.idHorarios)) + 1;
+  const next: ReciclAgresteDatabase = {
+    ...db,
+    horarios: [
+      ...db.horarios,
+      {
+        idHorarios,
+        entrada: payload.entrada,
+        saidaAlmoco: payload.saidaAlmoco,
+        voltaAlmoco: payload.voltaAlmoco,
+        saida: payload.saida,
+      },
+    ],
+    registrosHorarios: db.registrosHorarios.map((r) =>
+      r.idRegistroHorario === idRegistroHorario ? { ...r, idHorarios, data: payload.data } : r
+    ),
+  };
+  return removeOrphanSchedules(next);
+}
+
+export function deleteEmployeeSchedule(
+  db: ReciclAgresteDatabase,
+  idRegistroHorario: number
+): ReciclAgresteDatabase {
+  if (!db.registrosHorarios.some((r) => r.idRegistroHorario === idRegistroHorario)) {
+    throw new Error('Registro de horário não encontrado.');
+  }
+  return removeOrphanSchedules({
+    ...db,
+    registrosHorarios: db.registrosHorarios.filter((r) => r.idRegistroHorario !== idRegistroHorario),
+  });
+}
+
 export function deleteEmployee(
   db: ReciclAgresteDatabase,
   idFuncionario: number,
